@@ -1,0 +1,223 @@
+{
+  "restaurantSlug": "demo-bistro",
+  "currency": "EUR",
+  "categories": [
+    {
+      "key": "starters",
+      "sortOrder": 10,
+      "translations": {
+        "fr": {
+          "name": "Entrees",
+          "description": "Petites assiettes pour commencer."
+        },
+        "en": {
+          "name": "Starters",
+          "description": "Small plates to begin with."
+        },
+        "zh": {
+          "name": "前菜",
+          "description": "开胃小食。"
+        }
+      }
+    },
+    {
+      "key": "mains",
+      "sortOrder": 20,
+      "translations": {
+        "fr": {
+          "name": "Plats",
+          "description": "Plats principaux maison."
+        },
+        "en": {
+          "name": "Mains",
+          "description": "House main courses."
+        },
+        "zh": {
+          "name": "主菜",
+          "description": "餐厅主菜。"
+        }
+      }
+    },
+    {
+      "key": "drinks",
+      "sortOrder": 30,
+      "translations": {
+        "fr": {
+          "name": "Boissons",
+          "description": "Boissons avec et sans alcool."
+        },
+        "en": {
+          "name": "Drinks",
+          "description": "Drinks with and without alcohol."
+        },
+        "zh": {
+          "name": "饮品",
+          "description": "酒精与非酒精饮品。"
+        }
+      }
+    },
+    {
+      "key": "desserts",
+      "sortOrder": 40,
+      "translations": {
+        "fr": {
+          "name": "Desserts",
+          "description": "Douceurs de fin de repas."
+        },
+        "en": {
+          "name": "Desserts",
+          "description": "Sweet endings."
+        },
+        "zh": {
+          "name": "甜点",
+          "description": "餐后甜品。"
+        }
+      }
+    }
+  ],
+  "items": [
+    {
+      "sku": "ENT-ONION-SOUP",
+      "categoryKey": "starters",
+      "price": "8.50",
+      "priceCents": 850,
+      "taxRateName": "TVA 10%",
+      "sortOrder": 10,
+      "flags": {
+        "isActive": true,
+        "isRecommended": true,
+        "isSignature": true
+      },
+      "spiceLevel": 0,
+      "estimatedPrepMinutes": 10,
+      "suitableForKids": true,
+      "suitableForSharing": true,
+      "allergens": ["gluten", "milk"],
+      "dietaryTags": ["vegetarian", "signature"],
+      "image": {
+        "url": "https://example.invalid/images/onion-soup.jpg",
+        "alt": {
+          "fr": "Bol de soupe a l'oignon gratinee",
+          "en": "Bowl of gratinated French onion soup",
+          "zh": "法式洋葱汤"
+        }
+      },
+      "translations": {
+        "fr": {
+          "name": "Soupe a l'oignon",
+          "description": "Soupe gratinee au fromage et croutons.",
+          "highlights": "Classique maison",
+          "recommendationReason": "Une entree chaude et reconfortante.",
+          "imageAlt": "Bol de soupe a l'oignon gratinee"
+        },
+        "en": {
+          "name": "French onion soup",
+          "description": "Gratinated onion soup with cheese and croutons.",
+          "highlights": "House classic",
+          "recommendationReason": "A warm, comforting starter.",
+          "imageAlt": "Bowl of gratinated French onion soup"
+        },
+        "zh": {
+          "name": "法式洋葱汤",
+          "description": "奶酪焗洋葱汤，配面包丁。",
+          "highlights": "招牌经典",
+          "recommendationReason": "温暖开胃的经典前菜。",
+          "imageAlt": "法式洋葱汤"
+        }
+      }
+    },
+    {
+      "sku": "MAIN-STEAK-FRITES",
+      "categoryKey": "mains",
+      "price": "18.90",
+      "priceCents": 1890,
+      "taxRateName": "TVA 10%",
+      "sortOrder": 10,
+      "flags": {
+        "isActive": true,
+        "isSignature": true
+      },
+      "spiceLevel": 1,
+      "estimatedPrepMinutes": 18,
+      "suitableForKids": false,
+      "suitableForSharing": false,
+      "allergens": ["milk", "mustard"],
+      "dietaryTags": ["beef", "signature"],
+      "translations": {
+        "fr": {
+          "name": "Steak frites",
+          "description": "Piece de boeuf, frites maison et sauce au poivre.",
+          "highlights": "Sauce maison"
+        },
+        "en": {
+          "name": "Steak frites",
+          "description": "Beef steak, house fries and pepper sauce.",
+          "highlights": "House sauce"
+        },
+        "zh": {
+          "name": "牛排薯条",
+          "description": "牛排、手工薯条和胡椒酱。",
+          "highlights": "自制酱汁"
+        }
+      }
+    },
+    {
+      "sku": "DRINK-RED-WINE",
+      "categoryKey": "drinks",
+      "price": "6.20",
+      "priceCents": 620,
+      "taxRateName": "TVA 20%",
+      "sortOrder": 10,
+      "flags": {
+        "isActive": true,
+        "isAlcohol": true
+      },
+      "spiceLevel": 0,
+      "allergens": ["sulfites"],
+      "dietaryTags": ["alcohol"],
+      "translations": {
+        "fr": {
+          "name": "Verre de vin rouge",
+          "description": "Vin rouge maison, 12 cl."
+        },
+        "en": {
+          "name": "Glass of red wine",
+          "description": "House red wine, 12 cl."
+        },
+        "zh": {
+          "name": "杯装红酒",
+          "description": "餐厅红酒，12 cl。"
+        }
+      }
+    },
+    {
+      "sku": "DES-CHOCOLATE-MOUSSE",
+      "categoryKey": "desserts",
+      "price": "7.50",
+      "priceCents": 750,
+      "taxRateName": "TVA 10%",
+      "sortOrder": 10,
+      "flags": {
+        "isActive": true,
+        "isRecommended": true
+      },
+      "spiceLevel": 0,
+      "allergens": ["eggs", "milk"],
+      "dietaryTags": ["vegetarian"],
+      "translations": {
+        "fr": {
+          "name": "Mousse au chocolat",
+          "description": "Mousse chocolat noir, creme fouettee."
+        },
+        "en": {
+          "name": "Chocolate mousse",
+          "description": "Dark chocolate mousse with whipped cream."
+        },
+        "zh": {
+          "name": "巧克力慕斯",
+          "description": "黑巧克力慕斯配打发奶油。"
+        }
+      }
+    }
+  ]
+}

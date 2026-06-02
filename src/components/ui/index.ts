@@ -1,0 +1,1 @@
+export const uiComponentBoundary = "UI primitives should stay domain-neutral.";

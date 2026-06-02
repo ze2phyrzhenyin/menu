@@ -1,0 +1,60 @@
+{
+  "name": "smart-menu-mvp",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:integration": "vitest run src/server/integration",
+    "test:e2e": "tsx e2e/prepare-e2e.ts && playwright test e2e/smart-menu-flow.spec.ts --workers=1 && tsx e2e/prepare-e2e.ts && playwright test e2e/smart-menu-recommendation-admin.spec.ts --workers=1 && tsx e2e/prepare-e2e.ts && playwright test e2e/smart-menu-recommendation-guest.spec.ts --workers=1",
+    "test:e2e:au-gascon": "tsx e2e/prepare-au-gascon-e2e.ts && playwright test e2e/au-gascon-flow.spec.ts && playwright test e2e/au-gascon-admin-review.spec.ts && playwright test e2e/au-gascon-admin-modifiers.spec.ts",
+    "test:e2e:ops-pressure": "tsx e2e/prepare-e2e.ts && playwright test e2e/ops-pressure.spec.ts --workers=1",
+    "test:e2e:smoke": "tsx e2e/mobile-smoke.ts",
+    "readiness": "tsx scripts/readiness.ts",
+    "readiness:strict": "tsx scripts/readiness.ts --strict",
+    "pilot:handoff": "tsx scripts/pilot-handoff.ts",
+    "pilot:handoff:strict": "tsx scripts/pilot-handoff.ts --strict",
+    "pilot:handoff:write": "tsx scripts/pilot-handoff.ts --write-status",
+    "testdata:au-gascon": "tsx scripts/seed-au-gascon-test-data.ts",
+    "menu:validate": "tsx scripts/menu-import.ts --dry-run",
+    "menu:import": "tsx scripts/menu-import.ts",
+    "menu:review:au-gascon": "tsx scripts/generate-au-gascon-review.ts",
+    "menu:decisions:au-gascon": "tsx scripts/apply-au-gascon-decisions.ts",
+    "menu:export-review:au-gascon": "tsx scripts/generate-au-gascon-review.ts",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "prisma db seed",
+    "db:studio": "prisma studio"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.0.0",
+    "next": "^14.0.0",
+    "qrcode": "^1.5.4",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.60.0",
+    "@types/node": "^20.0.0",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "autoprefixer": "^10.4.0",
+    "eslint": "^8.57.0",
+    "eslint-config-next": "^14.2.35",
+    "postcss": "^8.4.0",
+    "prisma": "^5.0.0",
+    "tailwindcss": "^3.4.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.0.0",
+    "vitest": "^1.0.0"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  }
+}

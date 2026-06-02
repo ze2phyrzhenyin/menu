@@ -1,0 +1,72 @@
+name: smart-menu-mvp
+version: 0.1.0
+description: Mobile-first QR ordering MVP for French restaurants with multilingual
+  menu, order submission, waiter confirmation, kitchen status, and admin menu management.
+recommended_profile: strict
+project_type: nextjs-prisma-webapp
+stack:
+- Next.js App Router
+- TypeScript
+- PostgreSQL
+- Prisma
+- Tailwind CSS
+- Zod
+default_target_dir: ../smart-menu-mvp
+includes:
+- project_docs
+- app_scaffold
+- domain_agents
+- domain_skills
+- initial_tasks
+- evals
+- acceptance_checklist
+non_goals:
+- online_payment
+- full_pos
+- complex_ai
+- membership
+- delivery
+- b2b_invoicing_v1
+safety_boundaries:
+- dry_run_default
+- yes_required_for_writes
+- force_backup_required_for_overwrite
+- no_dependency_install
+- no_git_or_github_writes
+locales:
+- fr
+- en
+- zh
+roles:
+- guest
+- waiter
+- kitchen
+- manager
+- owner
+- admin
+mvp_boundaries:
+- no_online_payment
+- no_full_pos
+- no_complex_ai
+- no_membership
+- no_delivery
+future_reserved:
+- payments
+- pos_integrations
+- receipts
+- ai_recommendations
+- invoices
+- loyalty
+acceptance_checklist:
+- guest_scan_table
+- multilingual_menu
+- cart
+- submit_order
+- staff_accept_reject
+- kitchen_status
+- order_status_page
+- admin_menu_management
+- allergens_visible
+- tax_snapshot
+- sold_out_validation
+- closed_table_session_blocks_order
