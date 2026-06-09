@@ -18,6 +18,16 @@ import { MobilePageShell } from "@/components/layout";
 
 type MenuFilter = "all" | "available" | "recommended";
 
+function isAuGascon(restaurantSlug: string) {
+  return restaurantSlug === "au-gascon";
+}
+
+function restaurantHeroClassName(restaurantSlug: string) {
+  return ["restaurant-hero-card", isAuGascon(restaurantSlug) ? "restaurant-hero-au-gascon" : ""]
+    .filter(Boolean)
+    .join(" ");
+}
+
 function userFacingError(error: unknown, locale: string) {
   if (error instanceof ApiClientError) {
     if (error.code === "SOLD_OUT") return t(locale, "soldOutError");
@@ -132,8 +142,24 @@ export function PublicMenuExperience({
     () => visibleCategories.reduce((count, category) => count + category.items.length, 0),
     [visibleCategories]
   );
+  const availableItemCount = useMemo(
+    () => allCategories.reduce((count, category) => count + category.items.filter((item) => !item.isSoldOut).length, 0),
+    [allCategories]
+  );
+  const recommendedItemCount = menu?.recommendedItems.length ?? 0;
+  const signatureItemCount = useMemo(
+    () => allCategories.reduce((count, category) => count + category.items.filter((item) => item.isSignature).length, 0),
+    [allCategories]
+  );
   const title = menu?.restaurant.name ?? restaurantSlug;
   const subtitle = useMemo(() => session?.tableLabel ?? `Table ${tableCode}`, [session?.tableLabel, tableCode]);
+  const restaurantEyebrow = isAuGascon(restaurantSlug) ? t(locale, "auGasconHeroEyebrow") : t(locale, "browseMenu");
+  const restaurantDescription = isAuGascon(restaurantSlug)
+    ? t(locale, "auGasconHeroDescription")
+    : t(locale, "payAtRestaurantNotice");
+  const restaurantServiceNote = isAuGascon(restaurantSlug)
+    ? t(locale, "auGasconHeroServiceNote")
+    : t(locale, "noOnlinePaymentNotice");
 
   useEffect(() => {
     if (allCategories.length === 0) {
@@ -214,28 +240,61 @@ export function PublicMenuExperience({
 
   return (
     <MobilePageShell
-      eyebrow="Smart Menu"
+      eyebrow={restaurantEyebrow}
       title={title}
       subtitle={subtitle}
+      variant="restaurant"
       actions={<LanguageSelector locale={locale} restaurantSlug={restaurantSlug} tableCode={tableCode} />}
     >
       {loading ? <p className="muted">{t(locale, "menu")}...</p> : null}
       {error ? <p className="danger-text">{error}</p> : null}
       {menu ? (
         <>
-          <section className="restaurant-hero-card" aria-label="Restaurant ordering intro">
-            <div className="restaurant-hero-copy">
-              <p className="eyebrow">{t(locale, "browseMenu")}</p>
-              <p className="restaurant-hero-title">{title}</p>
-              <p className="guest-payment-note">
-                <strong>{t(locale, "payAtRestaurantNotice")}</strong>
-                <span>{t(locale, "noOnlinePaymentNotice")}</span>
-              </p>
+          <section className={restaurantHeroClassName(restaurantSlug)} aria-label="Restaurant ordering intro">
+            <div className="restaurant-hero-overlay">
+              <div className="restaurant-hero-copy">
+                <p className="eyebrow">{restaurantEyebrow}</p>
+                <p className="restaurant-hero-title">{title}</p>
+                <p className="restaurant-hero-text">{restaurantDescription}</p>
+                <div className="restaurant-hero-actions">
+                  <a className="hero-anchor-button" href="#menu-discovery">
+                    {t(locale, "browseMenu")}
+                  </a>
+                  <span className="hero-service-note">{restaurantServiceNote}</span>
+                </div>
+              </div>
+              <div className="restaurant-hero-meta" aria-label="Ordering details">
+                <span>
+                  <strong>{t(locale, "table")} {tableCode}</strong>
+                  <small>{t(locale, "menuReady")}</small>
+                </span>
+                <span>
+                  <strong>{allCategories.length}</strong>
+                  <small>{t(locale, "sections")}</small>
+                </span>
+                <span>
+                  <strong>{t(locale, "onSitePaymentShort")}</strong>
+                  <small>{t(locale, "noOnlinePaymentNotice")}</small>
+                </span>
+              </div>
             </div>
-            <div className="restaurant-hero-meta" aria-label="Ordering details">
-              <span>{t(locale, "table")} {tableCode}</span>
-              <span>{allCategories.length} {t(locale, "sections")}</span>
-              <span>{t(locale, "onSitePaymentShort")}</span>
+          </section>
+          <section className="guest-trust-strip" aria-label="Menu facts">
+            <div>
+              <span>{isAuGascon(restaurantSlug) ? t(locale, "auGasconHeritageValue") : t(locale, "menuReady")}</span>
+              <strong>{isAuGascon(restaurantSlug) ? t(locale, "auGasconHeritageLabel") : t(locale, "browseMenu")}</strong>
+            </div>
+            <div>
+              <span>{availableItemCount}</span>
+              <strong>{t(locale, "availableDishes")}</strong>
+            </div>
+            <div>
+              <span>{recommendedItemCount || signatureItemCount}</span>
+              <strong>{recommendedItemCount ? t(locale, "recommended") : t(locale, "signatureDishes")}</strong>
+            </div>
+            <div>
+              <span>{isAuGascon(restaurantSlug) ? t(locale, "auGasconLocalValue") : t(locale, "table")}</span>
+              <strong>{isAuGascon(restaurantSlug) ? t(locale, "auGasconLocalLabel") : tableCode}</strong>
             </div>
           </section>
           <OrderAssistantPanel
@@ -245,37 +304,45 @@ export function PublicMenuExperience({
             sessionToken={session?.sessionToken}
             onAddPlan={addRecommendationPlan}
           />
-          <div className="menu-search-wrap">
-            <input
-              aria-label={t(locale, "searchMenu")}
-              className="menu-search-input"
-              placeholder={t(locale, "searchMenu")}
-              type="search"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-            />
-          </div>
-          <div className="menu-filter-pills" role="group" aria-label="Menu filters">
-            {[
-              { key: "all", label: t(locale, "filterAllItems") },
-              { key: "available", label: t(locale, "filterAvailableItems") },
-              { key: "recommended", label: t(locale, "filterRecommendedItems") }
-            ].map((filter) => (
-              <button
-                aria-pressed={menuFilter === filter.key}
-                className={`pill menu-filter-pill ${menuFilter === filter.key ? "pill-active" : ""}`}
-                key={filter.key}
-                type="button"
-                onClick={() => setMenuFilter(filter.key as MenuFilter)}
-              >
-                {filter.label}
-              </button>
-            ))}
-          </div>
-          <CategoryNav categories={allCategories} activeCategoryId={activeCategory?.id ?? null} onSelectCategory={setActiveCategoryId} />
-          <p className="muted menu-result-count" aria-live="polite">
-            {visibleItemCount} {t(locale, "items")}
-          </p>
+          <section className="menu-discovery-panel" id="menu-discovery" aria-label={t(locale, "browseMenu")}>
+            <div className="menu-discovery-header">
+              <div>
+                <p className="eyebrow">{t(locale, "menuReady")}</p>
+                <h2 className="section-title">{t(locale, "browseMenu")}</h2>
+              </div>
+              <p className="muted menu-result-count" aria-live="polite">
+                {visibleItemCount} {t(locale, "items")}
+              </p>
+            </div>
+            <div className="menu-search-wrap">
+              <input
+                aria-label={t(locale, "searchMenu")}
+                className="menu-search-input"
+                placeholder={t(locale, "searchMenu")}
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+              />
+            </div>
+            <div className="menu-filter-pills" role="group" aria-label="Menu filters">
+              {[
+                { key: "all", label: t(locale, "filterAllItems") },
+                { key: "available", label: t(locale, "filterAvailableItems") },
+                { key: "recommended", label: t(locale, "filterRecommendedItems") }
+              ].map((filter) => (
+                <button
+                  aria-pressed={menuFilter === filter.key}
+                  className={`pill menu-filter-pill ${menuFilter === filter.key ? "pill-active" : ""}`}
+                  key={filter.key}
+                  type="button"
+                  onClick={() => setMenuFilter(filter.key as MenuFilter)}
+                >
+                  {filter.label}
+                </button>
+              ))}
+            </div>
+            <CategoryNav categories={allCategories} activeCategoryId={activeCategory?.id ?? null} onSelectCategory={setActiveCategoryId} />
+          </section>
           {visibleCategories.length === 0 && normalizedSearchQuery ? <p className="notice">{t(locale, "noSearchResults")}</p> : null}
           {visibleCategories.map((category) => (
             <section className="menu-section" id={`category-${category.id}`} key={category.id}>

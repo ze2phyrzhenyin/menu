@@ -13,16 +13,18 @@ This repository contains a local, guarded AI development workflow framework. Cod
 ## Git And Release Safety
 
 - Do not execute destructive git commands such as reset, path checkout, or force-push operations unless the user explicitly requests the exact operation.
-- Do not push or create PRs except through explicit user commands with `cx push --yes` or `cx pr --yes`.
-- Do not merge, release, or deploy; those execution paths are not implemented.
-- This MVP must not implement merge, release, deploy, MCP, or automatic Codex execution outside the guarded `cx run --yes` flow.
-- PRs must be draft by default and protected branches must be refused for push and PR head branches.
+- Do not push or create PRs except through explicit user commands such as `cx push --yes`, `cx pr --yes`, or a user message that names the exact Git remote/branch and includes `--yes`.
+- GitHub uploads may use ordinary Git commands only when the user explicitly names the target remote/branch and includes `--yes`; never force-push unless the user explicitly requests the exact force-push operation.
+- Vercel deployment may be prepared or run only when the user explicitly requests the exact target and includes `--yes`; production deploys require `pnpm run build`, readiness review, externally configured environment variables, and a final user confirmation.
+- Do not merge or release; those execution paths are not implemented.
+- This MVP must not implement merge, release, MCP, or automatic Codex execution outside the guarded `cx run --yes` flow.
+- PRs must be draft by default and protected branches must be refused for PR head branches. Direct pushes to protected branches are refused unless the user names the exact remote and branch with `--yes`, the push is non-forced, and the branch protection policy is known to permit it.
 - PR review is read-only analysis only; do not auto-fix findings during `cx pr-review`.
 - Do not read, print, commit, or otherwise expose secrets.
 - CI analysis must start read-only through `cx ci-analyze`.
 - CI fixes must be based on a saved analysis result and must not loop indefinitely.
 - `cx fix-ci` must not commit, push, create PRs, merge, release, or deploy.
-- Profile and config changes must not enable merge, release, or deploy paths.
+- Profile and config changes must not enable merge or release paths. Vercel deployment paths may be enabled only by explicit user request and must keep the confirmation gates above.
 - `cx init` is dry-run by default and must not overwrite existing target files unless `--force` is supplied.
 - Resource sync must protect user local edits by default and record `.cx/resource-lock.yaml`.
 - Do not overwrite existing AGENTS, skills, policies, prompts, docs, or templates unless the user explicitly uses the guarded overwrite flags.

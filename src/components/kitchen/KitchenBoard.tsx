@@ -57,6 +57,14 @@ function orderAllergenSummary(order: KitchenOrder, locale: string) {
   return Array.from(allergens).sort().join(", ");
 }
 
+function kitchenOrderMotionSignature(order: KitchenOrder) {
+  return [
+    order.status,
+    order.updatedAt ?? "",
+    order.items.map((item) => `${item.id}:${item.status}:${item.quantity}`).join("|")
+  ].join("::");
+}
+
 function isAuthenticationError(message: string | null) {
   return message?.toLowerCase().includes("authentication") ?? false;
 }
@@ -82,13 +90,41 @@ export function KitchenBoard({ locale, restaurantSlug }: { locale: string; resta
   const [refreshError, setRefreshError] = useState<string | null>(null);
   const [lastRefreshedAt, setLastRefreshedAt] = useState<Date | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(false);
+  const [recentlyUpdatedOrderIds, setRecentlyUpdatedOrderIds] = useState<Set<string>>(() => new Set());
   const soundEnabledRef = useRef(false);
   const previousAttentionCountRef = useRef(0);
+  const previousOrderSignaturesRef = useRef<Map<string, string>>(new Map());
+  const updatedOrderTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const restaurantQuery = restaurantSlug ? `?restaurantSlug=${encodeURIComponent(restaurantSlug)}` : "";
 
   useEffect(() => {
     soundEnabledRef.current = soundEnabled;
   }, [soundEnabled]);
+
+  useEffect(() => {
+    return () => {
+      if (updatedOrderTimer.current) clearTimeout(updatedOrderTimer.current);
+    };
+  }, []);
+
+  const markChangedOrders = useCallback((nextOrders: KitchenOrder[]) => {
+    const previous = previousOrderSignaturesRef.current;
+    const nextSignatures = new Map(nextOrders.map((order) => [order.id, kitchenOrderMotionSignature(order)]));
+    if (previous.size > 0) {
+      const changedIds = nextOrders
+        .filter((order) => {
+          const previousSignature = previous.get(order.id);
+          return !previousSignature || previousSignature !== nextSignatures.get(order.id);
+        })
+        .map((order) => order.id);
+      if (changedIds.length > 0) {
+        setRecentlyUpdatedOrderIds(new Set(changedIds));
+        if (updatedOrderTimer.current) clearTimeout(updatedOrderTimer.current);
+        updatedOrderTimer.current = setTimeout(() => setRecentlyUpdatedOrderIds(new Set()), 600);
+      }
+    }
+    previousOrderSignaturesRef.current = nextSignatures;
+  }, []);
 
   const loadOrders = useCallback(async () => {
     const params = new URLSearchParams({ view: "kitchen" });
@@ -98,11 +134,12 @@ export function KitchenBoard({ locale, restaurantSlug }: { locale: string; resta
     if (soundEnabledRef.current && nextAttentionCount > previousAttentionCountRef.current) {
       playAttentionTone();
     }
+    markChangedOrders(data.orders);
     previousAttentionCountRef.current = nextAttentionCount;
     setOrders(data.orders);
     setLastRefreshedAt(new Date());
     setRefreshError(null);
-  }, [restaurantSlug]);
+  }, [markChangedOrders, restaurantSlug]);
 
   useEffect(() => {
     let cancelled = false;
@@ -278,83 +315,93 @@ export function KitchenBoard({ locale, restaurantSlug }: { locale: string; resta
       {visibleOrders.length === 0 && !loading ? <p className="muted">{opsT(locale, "noAcceptedKitchenOrders")}</p> : null}
 
       <section className="ops-grid kitchen-grid">
-        {visibleOrders.map((order) => (
-          <article className={order.needsAttention ? "ops-card kitchen-card ops-card-attention" : "ops-card kitchen-card"} key={order.id}>
-            <div className="ops-card-header">
-              <div>
-                <strong>{order.tableLabel}</strong>
-                <p className="muted">{order.orderCode}</p>
-              </div>
-              <span className="badge">{formatOrderStatus(order.status, locale)}</span>
-            </div>
-            <p className="muted">
-              {formatDateTime(order.submittedAt, locale)}
-              {formatOpsDuration(order.ageMinutes, locale) ? ` · ${opsT(locale, "age")} ${formatOpsDuration(order.ageMinutes, locale)}` : ""}
-            </p>
-            {order.needsAttention && order.attentionMessages?.length ? (
-              <div className="attention-alert" role="alert">
-                <strong>{opsT(locale, "attention")}</strong>
-                <span>{order.attentionMessages.join("; ")}</span>
-              </div>
-            ) : null}
-            {orderAllergenSummary(order, locale) ? (
-              <div className="allergen-alert" role="alert">
-                <strong>{opsT(locale, "allergenCheckBeforeCooking")}</strong>
-                <span>{orderAllergenSummary(order, locale)}</span>
-              </div>
-            ) : null}
-            <div className="ops-list">
-              {order.items.map((item) => (
-                <div className="ops-row" key={item.id}>
-                  <div>
-                    <strong>
-                      {item.quantity}x {item.name}
-                    </strong>
-                    {item.customerNote ? (
-                      <p className="muted">
-                        {opsT(locale, "note")}: {item.customerNote}
-                      </p>
-                    ) : null}
-                    {item.modifiers.length > 0 ? (
-                      <ul className="cart-modifier-list">
-                        {item.modifiers.map((modifier) => (
-                          <li key={modifier.name}>
-                            {modifier.name}
-                            {modifier.priceDeltaCents > 0 ? ` +${formatCurrency(modifier.priceDeltaCents, order.currency, locale)}` : ""}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
-                    {item.allergens.length > 0 ? (
-                      <p className="danger-text">
-                        {opsT(locale, "allergens")}: {allergensForItem(item, locale)}
-                      </p>
-                    ) : null}
-                  </div>
-                  <span>{formatOrderStatus(item.status, locale)}</span>
+        {visibleOrders.map((order) => {
+          const cardClassName = [
+            "ops-card",
+            "kitchen-card",
+            order.needsAttention ? "ops-card-attention" : "",
+            recentlyUpdatedOrderIds.has(order.id) ? "ops-card-updated" : ""
+          ]
+            .filter(Boolean)
+            .join(" ");
+          return (
+            <article className={cardClassName} key={order.id}>
+              <div className="ops-card-header">
+                <div>
+                  <strong>{order.tableLabel}</strong>
+                  <p className="muted">{order.orderCode}</p>
                 </div>
-              ))}
-            </div>
-            <div className="ops-actions">
-              <button
-                className="primary-button"
-                type="button"
-                disabled={order.status !== "ACCEPTED" || Boolean(busyId)}
-                onClick={() => updateOrder(order.id, "PREPARING")}
-              >
-                {opsT(locale, "start")}
-              </button>
-              <button
-                className="secondary-button"
-                type="button"
-                disabled={order.status !== "PREPARING" || Boolean(busyId)}
-                onClick={() => updateOrder(order.id, "READY")}
-              >
-                {opsT(locale, "readyAction")}
-              </button>
-            </div>
-          </article>
-        ))}
+                <span className="badge">{formatOrderStatus(order.status, locale)}</span>
+              </div>
+              <p className="muted">
+                {formatDateTime(order.submittedAt, locale)}
+                {formatOpsDuration(order.ageMinutes, locale) ? ` · ${opsT(locale, "age")} ${formatOpsDuration(order.ageMinutes, locale)}` : ""}
+              </p>
+              {order.needsAttention && order.attentionMessages?.length ? (
+                <div className="attention-alert" role="alert">
+                  <strong>{opsT(locale, "attention")}</strong>
+                  <span>{order.attentionMessages.join("; ")}</span>
+                </div>
+              ) : null}
+              {orderAllergenSummary(order, locale) ? (
+                <div className="allergen-alert" role="alert">
+                  <strong>{opsT(locale, "allergenCheckBeforeCooking")}</strong>
+                  <span>{orderAllergenSummary(order, locale)}</span>
+                </div>
+              ) : null}
+              <div className="ops-list">
+                {order.items.map((item) => (
+                  <div className="ops-row" key={item.id}>
+                    <div>
+                      <strong>
+                        {item.quantity}x {item.name}
+                      </strong>
+                      {item.customerNote ? (
+                        <p className="muted">
+                          {opsT(locale, "note")}: {item.customerNote}
+                        </p>
+                      ) : null}
+                      {item.modifiers.length > 0 ? (
+                        <ul className="cart-modifier-list">
+                          {item.modifiers.map((modifier) => (
+                            <li key={modifier.name}>
+                              {modifier.name}
+                              {modifier.priceDeltaCents > 0 ? ` +${formatCurrency(modifier.priceDeltaCents, order.currency, locale)}` : ""}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                      {item.allergens.length > 0 ? (
+                        <p className="danger-text">
+                          {opsT(locale, "allergens")}: {allergensForItem(item, locale)}
+                        </p>
+                      ) : null}
+                    </div>
+                    <span>{formatOrderStatus(item.status, locale)}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="ops-actions">
+                <button
+                  className="primary-button"
+                  type="button"
+                  disabled={order.status !== "ACCEPTED" || Boolean(busyId)}
+                  onClick={() => updateOrder(order.id, "PREPARING")}
+                >
+                  {opsT(locale, "start")}
+                </button>
+                <button
+                  className="secondary-button"
+                  type="button"
+                  disabled={order.status !== "PREPARING" || Boolean(busyId)}
+                  onClick={() => updateOrder(order.id, "READY")}
+                >
+                  {opsT(locale, "readyAction")}
+                </button>
+              </div>
+            </article>
+          );
+        })}
       </section>
     </main>
   );

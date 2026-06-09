@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "sourcePolicy": {
+    "preferredSourceTypes": ["official-doc", "public-product", "open-source", "case-study", "article"],
+    "preferredDomains": [
+      "developer.apple.com",
+      "m2.material.io",
+      "m3.material.io",
+      "web.dev",
+      "developer.mozilla.org",
+      "developer.chrome.com"
+    ],
+    "mustAvoid": [
+      "copying proprietary source code",
+      "copying brand-specific visual identity",
+      "hiding prices, allergens, sold-out state, or table context",
+      "adding payment, POS, receipt, invoice, deployment, or AI behavior",
+      "motion that ignores prefers-reduced-motion"
+    ]
+  },
+  "queries": [
+    {
+      "id": "guest-menu-mobile",
+      "surface": "guest-menu",
+      "query": "mobile restaurant menu category navigation cart drawer microinteractions reduced motion",
+      "targetComponents": [
+        "src/components/menu/PublicMenuExperience.tsx",
+        "src/components/menu/CategoryNav.tsx",
+        "src/components/menu/MenuItemCard.tsx",
+        "src/components/cart/CartDrawer.tsx"
+      ],
+      "patternsToLookFor": [
+        "category tab state change",
+        "item add feedback",
+        "cart drawer entry and exit",
+        "visible sold-out and allergen states"
+      ]
+    },
+    {
+      "id": "order-status",
+      "surface": "order-status",
+      "query": "mobile order status timeline animation status transition accessibility reduced motion",
+      "targetComponents": [
+        "src/components/orders/OrderStatusExperience.tsx",
+        "src/components/orders/OrderStatusTimeline.tsx",
+        "src/components/orders/OrderItemStatusList.tsx"
+      ],
+      "patternsToLookFor": [
+        "status progression",
+        "timeline emphasis",
+        "non-motion fallback for status changes"
+      ]
+    },
+    {
+      "id": "ops-boards",
+      "surface": "staff-kitchen",
+      "query": "operations dashboard new item highlight queue card status change animation reduced motion",
+      "targetComponents": [
+        "src/components/staff/StaffOrdersBoard.tsx",
+        "src/components/kitchen/KitchenBoard.tsx"
+      ],
+      "patternsToLookFor": [
+        "new order attention state",
+        "queue card update",
+        "irreversible action feedback"
+      ]
+    },
+    {
+      "id": "admin-crud",
+      "surface": "admin",
+      "query": "admin CRUD form save feedback validation panel motion accessibility reduced motion",
+      "targetComponents": [
+        "src/components/admin/AdminDashboard.tsx",
+        "src/components/admin/AdminMenuItemEditor.tsx",
+        "src/components/admin/MenuPublishGatePanel.tsx"
+      ],
+      "patternsToLookFor": [
+        "form validation state",
+        "save feedback",
+        "publish blocker emphasis"
+      ]
+    },
+    {
+      "id": "motion-accessibility",
+      "surface": "global",
+      "query": "web animation accessibility prefers-reduced-motion interaction design guidelines",
+      "targetComponents": [
+        "src/app/globals.css",
+        "docs/product/UI_MOTION_SYSTEM.md"
+      ],
+      "patternsToLookFor": [
+        "reduced motion fallback",
+        "duration and easing guidance",
+        "motion as feedback rather than decoration"
+      ]
+    }
+  ]
+}

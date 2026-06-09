@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatCurrency } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import type { CartState } from "@/types/cart";
@@ -26,16 +26,54 @@ export function CartDrawer({
   error?: string | null;
 }) {
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const [cartPulse, setCartPulse] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pulseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const previousItemCount = useRef(cart.items.length);
+
+  useEffect(() => {
+    if (cart.items.length !== previousItemCount.current) {
+      previousItemCount.current = cart.items.length;
+      setCartPulse(true);
+      if (pulseTimer.current) clearTimeout(pulseTimer.current);
+      pulseTimer.current = setTimeout(() => setCartPulse(false), 240);
+    }
+  }, [cart.items.length]);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+      if (pulseTimer.current) clearTimeout(pulseTimer.current);
+    };
+  }, []);
+
+  function closePanel() {
+    setClosing(true);
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    const closeDelay = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 0 : 180;
+    closeTimer.current = setTimeout(() => {
+      setOpen(false);
+      setClosing(false);
+    }, closeDelay);
+  }
+
+  function openPanel() {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setClosing(false);
+    setOpen(true);
+  }
+
   return (
     <div className="cart-bar">
       {open ? (
-        <section className="cart-panel">
+        <section className={`cart-panel ${closing ? "cart-panel-closing" : "cart-panel-open"}`}>
           <div className="cart-panel-header">
             <div>
               <p className="eyebrow">{t(locale, "table")} {cart.tableCode}</p>
               <h2>{t(locale, "cart")}</h2>
             </div>
-            <button className="secondary-button" type="button" onClick={() => setOpen(false)}>
+            <button className="secondary-button" type="button" onClick={closePanel}>
               {t(locale, "close")}
             </button>
           </div>
@@ -67,14 +105,17 @@ export function CartDrawer({
             <span>{t(locale, "noOnlinePaymentNotice")}</span>
           </p>
           {error ? <p className="danger-text">{error}</p> : null}
-          <button className="primary-button" type="button" disabled={cart.items.length === 0 || submitting} onClick={onSubmit}>
+          <button className="primary-button cart-submit-button" type="button" disabled={cart.items.length === 0 || submitting} onClick={onSubmit}>
             {submitting ? t(locale, "submittingOrder") : t(locale, "submitOrder")}
           </button>
         </section>
       ) : (
-        <button className="cart-toggle" type="button" onClick={() => setOpen(true)}>
-          <span>{t(locale, "cart")} ({cart.items.length})</span>
-          <strong>{formatCurrency(cart.grandTotalCents, cart.items[0]?.currency ?? "EUR", locale)}</strong>
+        <button className={`cart-toggle ${cartPulse ? "cart-toggle-pulse" : ""}`} type="button" aria-expanded={open} onClick={openPanel}>
+          <span className="cart-toggle-copy">
+            <span>{t(locale, "table")} {cart.tableCode}</span>
+            <strong>{t(locale, "cart")} - {cart.items.length} {t(locale, "items")}</strong>
+          </span>
+          <strong className="cart-toggle-total">{formatCurrency(cart.grandTotalCents, cart.items[0]?.currency ?? "EUR", locale)}</strong>
         </button>
       )}
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { formatCurrency } from "@/lib/format";
+import { t } from "@/lib/i18n";
 import type { CartItem } from "@/types/cart";
 
 export function CartItemRow({
@@ -25,7 +26,7 @@ export function CartItemRow({
           <h3>{item.name}</h3>
           <p className="muted">
             {formatCurrency(unitTotalCents, item.currency, locale)}
-            {modifierDeltaCents > 0 ? ` incl. ${formatCurrency(modifierDeltaCents, item.currency, locale)} choices` : ""}
+            {modifierDeltaCents > 0 ? ` - ${formatCurrency(modifierDeltaCents, item.currency, locale)} ${t(locale, "selectedChoices")}` : ""}
           </p>
         </div>
         <strong>{formatCurrency(unitTotalCents * item.quantity, item.currency, locale)}</strong>
@@ -49,13 +50,13 @@ export function CartItemRow({
           +
         </button>
         <button className="secondary-button" type="button" onClick={() => onRemove(item.cartLineId)}>
-          Remove
+          {t(locale, "remove")}
         </button>
       </div>
       <textarea
         className="note-input"
         value={item.note ?? ""}
-        placeholder="Note"
+        placeholder={t(locale, "note")}
         maxLength={500}
         onChange={(event) => onNote(item.cartLineId, event.target.value)}
       />

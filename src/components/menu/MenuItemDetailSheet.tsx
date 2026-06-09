@@ -52,9 +52,15 @@ export function MenuItemDetailSheet({
         >
           {item.imageUrl ? null : item.name.slice(0, 1)}
         </div>
-        <h2>{item.name}</h2>
+        <div className="detail-title-row">
+          <div>
+            <h2>{item.name}</h2>
+            {item.highlights ? <p className="menu-kicker">{item.highlights}</p> : null}
+          </div>
+          {item.isSoldOut ? <span className="badge badge-danger">{t(locale, "soldOut")}</span> : null}
+        </div>
         <p className="detail-description">{item.description}</p>
-        {item.highlights ? <p className="notice">{item.highlights}</p> : null}
+        {item.recommendationReason ? <p className="recommendation-note">{item.recommendationReason}</p> : null}
         <AllergenBadges allergens={item.allergens} />
         <DietaryTagBadges tags={item.dietaryTags} />
         <MenuItemChoiceControls

@@ -331,7 +331,9 @@ Reviewed migrations currently included:
 - `prisma/migrations/20260528123000_menu_publications/migration.sql`
 - `prisma/migrations/20260530145000_recommendation_feedback/migration.sql`
 
-No command in this project deploys, releases, pushes, creates PRs, connects Stripe, connects POS, or calls AI. A future staging deployment must be a separate explicit task.
+GitHub upload and Vercel deployment are allowed only as explicit, user-confirmed operations. A Codex agent must not push, create a PR, or run a Vercel deployment unless the user names the exact target and includes `--yes`. Production Vercel deployments require `pnpm run build`, readiness review, environment variables configured outside the repo, and final user confirmation.
+
+No command in this project merges, releases, connects Stripe, connects POS, or calls external AI. These remain outside the V1 boundary.
 
 ## Data Model Rules
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { formatCurrency } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import type { CartModifier } from "@/types/cart";
@@ -27,6 +27,8 @@ export function MenuItemCard({
   onAdd(item: PublicMenuItemDTO, quantity?: number, note?: string, selectedModifiers?: CartModifier[]): void;
 }) {
   const [selections, setSelections] = useState(() => buildDefaultChoiceSelections(item.modifiers));
+  const [recentlyAdded, setRecentlyAdded] = useState(false);
+  const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const selectedModifiers = useMemo(() => selectedCartModifiers(item.modifiers, selections), [item.modifiers, selections]);
   const choiceSummary = useMemo(() => selectedChoiceSummary(item.modifiers, selections), [item.modifiers, selections]);
   const selectedPriceCents = useMemo(
@@ -34,6 +36,19 @@ export function MenuItemCard({
     [item.priceCents, selectedModifiers]
   );
   const choicesComplete = choicesAreComplete(item.modifiers, selections);
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
+    };
+  }, []);
+
+  function handleAdd() {
+    onAdd(item, 1, "", selectedModifiers);
+    setRecentlyAdded(true);
+    if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
+    feedbackTimer.current = setTimeout(() => setRecentlyAdded(false), 240);
+  }
 
   const cardClassName = [
     "menu-card",
@@ -54,16 +69,21 @@ export function MenuItemCard({
       </div>
       <div className="menu-card-body">
         <div className="menu-card-title-row">
-          <h3>{item.name}</h3>
+          <div>
+            <h3>{item.name}</h3>
+            {item.highlights ? <p className="menu-kicker">{item.highlights}</p> : null}
+          </div>
           <strong className="menu-price">{formatCurrency(selectedPriceCents, item.currency, locale)}</strong>
         </div>
         <p className="menu-description">{item.description}</p>
         <div className="badge-row menu-card-badges">
+          {item.isRecommended ? <span className="badge badge-accent">{t(locale, "recommended")}</span> : null}
           {item.isSignature ? <span className="badge badge-ink">{t(locale, "signature")}</span> : null}
           {item.isNew ? <span className="badge badge-blue">{t(locale, "new")}</span> : null}
           {item.spiceLevel > 0 ? <span className="badge">{t(locale, "spicyLevel")} {item.spiceLevel}/5</span> : null}
           {item.isSoldOut ? <span className="badge badge-danger">{t(locale, "soldOut")}</span> : null}
         </div>
+        {item.recommendationReason ? <p className="recommendation-note">{item.recommendationReason}</p> : null}
         <AllergenBadges allergens={item.allergens} />
         <DietaryTagBadges tags={item.dietaryTags} />
         <MenuItemChoiceControls
@@ -82,9 +102,9 @@ export function MenuItemCard({
             {t(locale, "viewDetails")}
           </button>
           <button
-            className="primary-button"
+            className={`primary-button add-cart-button ${recentlyAdded ? "motion-affirm" : ""}`}
             type="button"
-            onClick={() => onAdd(item, 1, "", selectedModifiers)}
+            onClick={handleAdd}
             disabled={item.isSoldOut || !choicesComplete}
           >
             {item.isSoldOut ? t(locale, "soldOut") : t(locale, "addToCart")}

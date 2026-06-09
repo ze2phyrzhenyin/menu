@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "generatedAt": "2026-06-05T00:45:00+02:00",
+  "sourcePolicy": {
+    "preferredSourceTypes": ["official-doc", "public-product", "open-source", "case-study", "article"],
+    "preferredDomains": [
+      "developer.apple.com",
+      "m2.material.io",
+      "m3.material.io",
+      "web.dev",
+      "developer.mozilla.org",
+      "developer.chrome.com"
+    ],
+    "mustAvoid": [
+      "copying proprietary source code",
+      "copying brand-specific visual identity",
+      "hiding prices, allergens, sold-out state, or table context",
+      "adding payment, POS, receipt, invoice, deployment, or AI behavior",
+      "motion that ignores prefers-reduced-motion"
+    ]
+  },
+  "queries": [
+    {
+      "id": "guest-menu-mobile",
+      "surface": "guest-menu",
+      "query": "mobile restaurant menu category navigation cart drawer microinteractions reduced motion",
+      "targetComponents": [
+        "src/components/menu/PublicMenuExperience.tsx",
+        "src/components/menu/CategoryNav.tsx",
+        "src/components/menu/MenuItemCard.tsx",
+        "src/components/cart/CartDrawer.tsx"
+      ]
+    },
+    {
+      "id": "order-status",
+      "surface": "order-status",
+      "query": "mobile order status timeline animation status transition accessibility reduced motion",
+      "targetComponents": [
+        "src/components/orders/OrderStatusExperience.tsx",
+        "src/components/orders/OrderStatusTimeline.tsx",
+        "src/components/orders/OrderItemStatusList.tsx"
+      ]
+    },
+    {
+      "id": "ops-boards",
+      "surface": "staff-kitchen",
+      "query": "operations dashboard new item highlight queue card status change animation reduced motion",
+      "targetComponents": [
+        "src/components/staff/StaffOrdersBoard.tsx",
+        "src/components/kitchen/KitchenBoard.tsx"
+      ]
+    },
+    {
+      "id": "admin-crud",
+      "surface": "admin",
+      "query": "admin CRUD form save feedback validation panel motion accessibility reduced motion",
+      "targetComponents": [
+        "src/components/admin/AdminDashboard.tsx",
+        "src/components/admin/AdminMenuItemEditor.tsx",
+        "src/components/admin/MenuPublishGatePanel.tsx"
+      ]
+    },
+    {
+      "id": "motion-accessibility",
+      "surface": "global",
+      "query": "web animation accessibility prefers-reduced-motion interaction design guidelines",
+      "targetComponents": [
+        "src/app/globals.css",
+        "docs/product/UI_MOTION_SYSTEM.md"
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "queryId": "motion-accessibility",
+      "url": "https://web.dev/learn/accessibility/motion/",
+      "sourceTitle": "web.dev Animation and motion accessibility",
+      "sourceType": "official-doc",
+      "patternName": "Motion must respect user preference and remain optional",
+      "whyUseful": "Establishes that motion should be controlled through user settings and avoided when it may affect comfort.",
+      "smartMenuFit": "global",
+      "applyToComponents": ["src/app/globals.css", "docs/product/UI_MOTION_SYSTEM.md"],
+      "accessibilityNotes": "Use prefers-reduced-motion, disable nonessential movement, and keep all UI states usable with reduced motion.",
+      "copyrightRisk": "low",
+      "decision": "adopt"
+    },
+    {
+      "queryId": "motion-accessibility",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/%40media/prefers-reduced-motion",
+      "sourceTitle": "MDN prefers-reduced-motion",
+      "sourceType": "official-doc",
+      "patternName": "CSS media query fallback for reduced motion",
+      "whyUseful": "Confirms the browser-level primitive for reducing nonessential motion without changing application data.",
+      "smartMenuFit": "global",
+      "applyToComponents": ["src/app/globals.css"],
+      "accessibilityNotes": "Use prefers-reduced-motion rules late in CSS so reduced motion overrides transitions and smooth scrolling.",
+      "copyrightRisk": "low",
+      "decision": "adopt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://m2.material.io/design/motion/understanding-motion.html",
+      "sourceTitle": "Material Design Understanding motion",
+      "sourceType": "official-doc",
+      "patternName": "Motion communicates relationships and action outcomes",
+      "whyUseful": "Maps well to category changes, add-to-cart feedback, card emphasis, and drawer context without changing menu facts.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/components/menu/PublicMenuExperience.tsx",
+        "src/components/menu/CategoryNav.tsx",
+        "src/components/menu/MenuItemCard.tsx",
+        "src/components/cart/CartDrawer.tsx",
+        "src/app/globals.css"
+      ],
+      "accessibilityNotes": "Keep the reduced motion fallback active; all category labels, prices, allergens, and sold-out badges remain visible.",
+      "copyrightRisk": "low",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "order-status",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/motion",
+      "sourceTitle": "Apple Human Interface Guidelines Motion",
+      "sourceType": "official-doc",
+      "patternName": "Subtle feedback tied to successful actions and status",
+      "whyUseful": "Supports using a small status emphasis on timeline changes while leaving text status as the primary signal.",
+      "smartMenuFit": "order-status",
+      "applyToComponents": [
+        "src/components/orders/OrderStatusExperience.tsx",
+        "src/components/orders/OrderStatusTimeline.tsx",
+        "src/app/globals.css"
+      ],
+      "accessibilityNotes": "For prefers-reduced-motion, remove travel and pulse; status text and labels remain the complete source of truth.",
+      "copyrightRisk": "low",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "ops-boards",
+      "url": "https://atlassian.design/foundations/motion",
+      "sourceTitle": "Atlassian Design System Motion",
+      "sourceType": "official-doc",
+      "patternName": "High-frequency operational motion stays fast and functional",
+      "whyUseful": "Staff and kitchen boards are repeated-use tools, so new or changed order emphasis should be short, restrained, and not block work.",
+      "smartMenuFit": "staff-kitchen",
+      "applyToComponents": [
+        "src/components/staff/StaffOrdersBoard.tsx",
+        "src/components/kitchen/KitchenBoard.tsx",
+        "src/app/globals.css"
+      ],
+      "accessibilityNotes": "Honor prefers-reduced-motion by disabling attention movement while keeping color, text, and badges available.",
+      "copyrightRisk": "low",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "admin-crud",
+      "url": "https://polaris-react.shopify.com/design/motion/using-motion",
+      "sourceTitle": "Shopify Polaris Using motion",
+      "sourceType": "official-doc",
+      "patternName": "Motion guides attention during navigation and loading",
+      "whyUseful": "Admin validation, save feedback, and publish blockers can use short state transitions to guide attention without decorative effects.",
+      "smartMenuFit": "admin",
+      "applyToComponents": [
+        "src/components/admin/AdminDashboard.tsx",
+        "src/components/admin/AdminMenuItemEditor.tsx",
+        "src/components/admin/MenuPublishGatePanel.tsx",
+        "src/app/globals.css"
+      ],
+      "accessibilityNotes": "Reduced motion removes movement; validation text, blocker tables, and button disabled states remain visible.",
+      "copyrightRisk": "low",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://www.radix-ui.com/primitives/docs/guides/animation",
+      "sourceTitle": "Radix Primitives Animation guide",
+      "sourceType": "open-source",
+      "patternName": "State-driven entry and exit classes for overlays",
+      "whyUseful": "Informs a local CSS-only drawer and detail sheet approach without importing new dependencies or copying component code.",
+      "smartMenuFit": "cart",
+      "applyToComponents": [
+        "src/components/cart/CartDrawer.tsx",
+        "src/components/menu/MenuItemDetailSheet.tsx",
+        "src/app/globals.css"
+      ],
+      "accessibilityNotes": "Use prefers-reduced-motion to remove transform travel and preserve instant overlay visibility.",
+      "copyrightRisk": "low",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "order-status",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API",
+      "sourceTitle": "MDN View Transition API",
+      "sourceType": "official-doc",
+      "patternName": "Full view transitions for route or state changes",
+      "whyUseful": "Could support page-level continuity later, but it is more than the current scoped CSS motion needs.",
+      "smartMenuFit": "order-status",
+      "applyToComponents": [
+        "src/components/orders/OrderStatusExperience.tsx",
+        "docs/product/UI_MOTION_SYSTEM.md"
+      ],
+      "accessibilityNotes": "If considered later, prefers-reduced-motion must skip transitions; for this pass, avoid full-screen view transitions.",
+      "copyrightRisk": "low",
+      "decision": "reject",
+      "rejectReason": "Current implementation should stay CSS-only and avoid full-screen route transitions until browser support and screenshot evidence are reviewed."
+    }
+  ]
+}

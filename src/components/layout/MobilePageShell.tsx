@@ -5,16 +5,20 @@ export function MobilePageShell({
   title,
   subtitle,
   actions,
+  variant = "default",
   children
 }: {
   eyebrow?: string;
   title: string;
   subtitle?: string;
   actions?: ReactNode;
+  variant?: "default" | "restaurant";
   children: ReactNode;
 }) {
+  const shellClassName = variant === "restaurant" ? "mobile-shell mobile-shell-restaurant" : "mobile-shell";
+
   return (
-    <main className="mobile-shell">
+    <main className={shellClassName}>
       <header className="mobile-header">
         <div className="mobile-header-main">
           <div className="mobile-title-block">

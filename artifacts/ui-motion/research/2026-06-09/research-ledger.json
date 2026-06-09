@@ -1,0 +1,515 @@
+{
+  "version": 1,
+  "generatedAt": "2026-06-09T20:40:00.000Z",
+  "sourcePolicy": {
+    "preferredSourceTypes": [
+      "official-doc",
+      "public-product",
+      "open-source",
+      "case-study",
+      "article"
+    ],
+    "preferredDomains": [
+      "developer.apple.com",
+      "m2.material.io",
+      "m3.material.io",
+      "web.dev",
+      "developer.mozilla.org",
+      "developer.chrome.com"
+    ],
+    "mustAvoid": [
+      "copying proprietary source code",
+      "copying brand-specific visual identity",
+      "hiding prices, allergens, sold-out state, or table context",
+      "adding payment, POS, receipt, invoice, deployment, or AI behavior",
+      "motion that ignores prefers-reduced-motion"
+    ]
+  },
+  "queries": [
+    {
+      "id": "guest-menu-mobile",
+      "surface": "guest-menu",
+      "query": "mobile restaurant menu category navigation cart drawer microinteractions reduced motion",
+      "targetComponents": [
+        "src/components/menu/PublicMenuExperience.tsx",
+        "src/components/menu/CategoryNav.tsx",
+        "src/components/menu/MenuItemCard.tsx",
+        "src/components/cart/CartDrawer.tsx"
+      ]
+    },
+    {
+      "id": "order-status",
+      "surface": "order-status",
+      "query": "mobile order status timeline animation status transition accessibility reduced motion",
+      "targetComponents": [
+        "src/components/orders/OrderStatusExperience.tsx",
+        "src/components/orders/OrderStatusTimeline.tsx",
+        "src/components/orders/OrderItemStatusList.tsx"
+      ]
+    },
+    {
+      "id": "ops-boards",
+      "surface": "staff-kitchen",
+      "query": "operations dashboard new item highlight queue card status change animation reduced motion",
+      "targetComponents": [
+        "src/components/staff/StaffOrdersBoard.tsx",
+        "src/components/kitchen/KitchenBoard.tsx"
+      ]
+    },
+    {
+      "id": "admin-crud",
+      "surface": "admin",
+      "query": "admin CRUD form save feedback validation panel motion accessibility reduced motion",
+      "targetComponents": [
+        "src/components/admin/AdminDashboard.tsx",
+        "src/components/admin/AdminMenuItemEditor.tsx",
+        "src/components/admin/MenuPublishGatePanel.tsx"
+      ]
+    },
+    {
+      "id": "motion-accessibility",
+      "surface": "global",
+      "query": "web animation accessibility prefers-reduced-motion interaction design guidelines",
+      "targetComponents": [
+        "src/app/globals.css",
+        "docs/product/UI_MOTION_SYSTEM.md"
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://www.augascon.fr/en/",
+      "sourceTitle": "Au Gascon Toulouse official Zenchef site",
+      "sourceType": "public-product",
+      "patternName": "heritage restaurant identity block",
+      "whyUseful": "Positions Au Gascon as a Toulouse gastronomic restaurant with fresh products, homemade food, tradition, and more than forty years of story.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/components/menu/PublicMenuExperience.tsx",
+        "src/app/globals.css"
+      ],
+      "accessibilityNotes": "Adapt as static copy and color hierarchy; any interactive emphasis must keep table context visible and respect prefers-reduced-motion.",
+      "copyrightRisk": "low",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://au-gascon-restaurant-toulouse.eatbu.com/?lang=en",
+      "sourceTitle": "Au Gascon Toulouse DISH profile",
+      "sourceType": "public-product",
+      "patternName": "gastronomy and tradition framing",
+      "whyUseful": "Reinforces a warmer Gascon tradition tone, with authenticity and generous house cooking as the main brand signals.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/components/menu/PublicMenuExperience.tsx",
+        "src/app/globals.css"
+      ],
+      "accessibilityNotes": "Use permanent text and warm palette only; reduced motion users should receive identical content without decorative movement.",
+      "copyrightRisk": "low",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://patato.co/en/restaurant/au-gascon-toulouse",
+      "sourceTitle": "Au Gascon Patato digital menu",
+      "sourceType": "public-product",
+      "patternName": "QR menu expectation",
+      "whyUseful": "Confirms guests may arrive from a table QR flow and need immediate menu access, language clarity, and table confidence.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/components/layout/MobilePageShell.tsx",
+        "src/components/menu/PublicMenuExperience.tsx",
+        "src/components/cart/CartDrawer.tsx"
+      ],
+      "accessibilityNotes": "Keep core QR context static; prefers-reduced-motion must not change table or cart visibility.",
+      "copyrightRisk": "medium",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://bibent.fr/en/home/",
+      "sourceTitle": "Le Bibent Toulouse home",
+      "sourceType": "public-product",
+      "patternName": "historic dining story with image rhythm",
+      "whyUseful": "Shows how a Toulouse restaurant can foreground heritage, address, booking, and rich food imagery without feeling like a utility page.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/components/menu/PublicMenuExperience.tsx",
+        "src/app/globals.css"
+      ],
+      "accessibilityNotes": "Use the general hierarchy only; any hover lift should be disabled by prefers-reduced-motion.",
+      "copyrightRisk": "medium",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://bibent.fr/en/menu-bibent/",
+      "sourceTitle": "Le Bibent Toulouse menu page",
+      "sourceType": "public-product",
+      "patternName": "seasonal menu lead-in",
+      "whyUseful": "Uses a concise menu intro before dishes, helping guests understand freshness and seasonal choices before scanning items.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/components/menu/PublicMenuExperience.tsx",
+        "src/components/menu/MenuItemCard.tsx"
+      ],
+      "accessibilityNotes": "Keep intro text readable and non-animated; card hover states must be optional under prefers-reduced-motion.",
+      "copyrightRisk": "medium",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://www.py-r.com/",
+      "sourceTitle": "PY-R Toulouse official site",
+      "sourceType": "public-product",
+      "patternName": "quiet fine dining restraint",
+      "whyUseful": "Represents a restrained Toulouse fine-dining direction where spacing and typography carry quality more than heavy decoration.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/app/globals.css",
+        "src/components/menu/MenuItemCard.tsx"
+      ],
+      "accessibilityNotes": "Apply restraint to density and contrast; reduced motion should keep all hierarchy available without transitions.",
+      "copyrightRisk": "medium",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://www.michel-sarran.com/en/la-carte/",
+      "sourceTitle": "Michel Sarran Toulouse menus",
+      "sourceType": "public-product",
+      "patternName": "premium menu pricing clarity",
+      "whyUseful": "Shows high-end menu structures with clear menu names, prices, and service notes; useful for keeping price confidence prominent.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/components/menu/MenuItemCard.tsx",
+        "src/components/menu/MenuItemDetailSheet.tsx"
+      ],
+      "accessibilityNotes": "Prices remain visible and textual; any feedback animation must be reduced by prefers-reduced-motion.",
+      "copyrightRisk": "medium",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://lesjardinsdelopera.fr/restaurant-etoile/",
+      "sourceTitle": "Les Jardins de l'Opera Toulouse menu page",
+      "sourceType": "public-product",
+      "patternName": "southwest elegance with market notes",
+      "whyUseful": "Balances refined, characterful southwest cuisine with product provenance and market-driven menu notes.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/components/menu/PublicMenuExperience.tsx",
+        "src/components/menu/CategoryNav.tsx"
+      ],
+      "accessibilityNotes": "Adapt the product and market cues as visible metadata; reduced motion must not hide notes or category state.",
+      "copyrightRisk": "medium",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://www.restaurant-lecenacle.com/en/",
+      "sourceTitle": "Le Cenacle Toulouse official site",
+      "sourceType": "public-product",
+      "patternName": "menu tier cards and discreet booking CTA",
+      "whyUseful": "The page separates menu tiers by title, price, service window, and short descriptions, which maps well to scan-friendly category sections.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/components/menu/PublicMenuExperience.tsx",
+        "src/components/menu/MenuItemCard.tsx"
+      ],
+      "accessibilityNotes": "Adapt card structure only; focus, active, and hover states must work without motion via prefers-reduced-motion.",
+      "copyrightRisk": "medium",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://www.legentymagre.com/en",
+      "sourceTitle": "Le Genty Magre Toulouse official site",
+      "sourceType": "public-product",
+      "patternName": "generous bourgeois cuisine tone",
+      "whyUseful": "A close local reference for traditional French bourgeois cuisine, warmth, chef personality, and rich seasonal product signals.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/components/menu/PublicMenuExperience.tsx",
+        "src/app/globals.css"
+      ],
+      "accessibilityNotes": "Tone can inform copy and palette; all content remains textual and available with prefers-reduced-motion.",
+      "copyrightRisk": "medium",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://www.monsieurgeorges.fr/fr/",
+      "sourceTitle": "Monsieur Georges Toulouse official site",
+      "sourceType": "public-product",
+      "patternName": "refined traditional restaurant landing",
+      "whyUseful": "A local refined-traditional site reference for balancing French cuisine, simple calls to action, and a relaxed terrace-friendly tone.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/components/menu/PublicMenuExperience.tsx",
+        "src/app/globals.css"
+      ],
+      "accessibilityNotes": "Use the general calm structure only; animation is limited and governed by prefers-reduced-motion.",
+      "copyrightRisk": "medium",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://www.mabichesurletoit.com/le-restaurant/",
+      "sourceTitle": "Ma Biche sur le Toit restaurant page",
+      "sourceType": "public-product",
+      "patternName": "ville rose warmth and convivial premium",
+      "whyUseful": "A Toulouse premium reference that combines the pink city, southern inspiration, fresh products, shared plates, and warm hospitality.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/components/menu/PublicMenuExperience.tsx",
+        "src/app/globals.css"
+      ],
+      "accessibilityNotes": "Adopt warmth through color and static hierarchy; no essential information should rely on motion and prefers-reduced-motion is required.",
+      "copyrightRisk": "medium",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://www.septime-charonne.fr/en/",
+      "sourceTitle": "Septime Paris official site",
+      "sourceType": "public-product",
+      "patternName": "minimal tasting menu structure",
+      "whyUseful": "Useful for simplifying menu hierarchy: section names, prices, availability, and reservation links are kept plain and confident.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/components/menu/CategoryNav.tsx",
+        "src/components/menu/PublicMenuExperience.tsx"
+      ],
+      "accessibilityNotes": "Minimal hierarchy must remain keyboard and screen-reader friendly; reduced motion removes optional transitions.",
+      "copyrightRisk": "medium",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://www.frenchie-ruedunil.com/en/home/",
+      "sourceTitle": "Frenchie Rue du Nil official site",
+      "sourceType": "public-product",
+      "patternName": "chef-led compact premium narrative",
+      "whyUseful": "A compact modern French reference for making the restaurant feel curated without overloading the ordering flow.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/components/menu/PublicMenuExperience.tsx",
+        "src/app/globals.css"
+      ],
+      "accessibilityNotes": "Use static narrative placement; interactive states must be perceivable with or without prefers-reduced-motion.",
+      "copyrightRisk": "medium",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://www.le-clarence.paris/en/the-restaurant/",
+      "sourceTitle": "Le Clarence Paris restaurant page",
+      "sourceType": "public-product",
+      "patternName": "luxury menu and wine hierarchy",
+      "whyUseful": "Shows how premium menus can make wine, service sequence, and price hierarchy legible without using busy controls.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/components/menu/MenuItemDetailSheet.tsx",
+        "src/components/cart/CartDrawer.tsx"
+      ],
+      "accessibilityNotes": "Adapt textual hierarchy only; reduced motion preserves panel readability and focus order.",
+      "copyrightRisk": "medium",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://corebyclaresmyth.com/menus/",
+      "sourceTitle": "Core by Clare Smyth menus",
+      "sourceType": "public-product",
+      "patternName": "ingredient-led premium menu",
+      "whyUseful": "Uses ingredient provenance and dish imagery as quality signals, matching Smart Menu's need for specific item facts.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/components/menu/MenuItemCard.tsx",
+        "src/components/menu/MenuItemDetailSheet.tsx"
+      ],
+      "accessibilityNotes": "Ingredient facts must stay text-first; motion is limited and disabled under prefers-reduced-motion.",
+      "copyrightRisk": "medium",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://autrougasconparis.fr/en/menu/5509554929385078820",
+      "sourceTitle": "Au Trou Gascon Paris digital menu",
+      "sourceType": "public-product",
+      "patternName": "southwest menu category depth",
+      "whyUseful": "A Gascon-adjacent restaurant reference for category naming, dish descriptions, and compact prices in a digital menu context.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/components/menu/CategoryNav.tsx",
+        "src/components/menu/MenuItemCard.tsx"
+      ],
+      "accessibilityNotes": "Category selection must be textual and visible; any scroll or focus feedback honors prefers-reduced-motion.",
+      "copyrightRisk": "medium",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://www.bistronomic.net/",
+      "sourceTitle": "Bistronomic restaurant site",
+      "sourceType": "public-product",
+      "patternName": "visible menu and order actions",
+      "whyUseful": "Shows a bistro site that keeps reservations, menus, and order actions immediately reachable from navigation.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/components/layout/MobilePageShell.tsx",
+        "src/components/cart/CartDrawer.tsx"
+      ],
+      "accessibilityNotes": "Use reachable actions without adding new business flow; reduced motion keeps controls stable.",
+      "copyrightRisk": "medium",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://www.toulousecafeandbar.com/river-oaks-menu",
+      "sourceTitle": "Toulouse Cafe and Bar menu page",
+      "sourceType": "public-product",
+      "patternName": "tabbed menu families with item photos",
+      "whyUseful": "A polished French restaurant menu reference for tabs, item photos, and quick switching across meal periods.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/components/menu/CategoryNav.tsx",
+        "src/components/menu/MenuItemCard.tsx"
+      ],
+      "accessibilityNotes": "Tabs must expose aria state; motion remains optional through prefers-reduced-motion.",
+      "copyrightRisk": "medium",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://www.thefork.com/restaurant/le-cenacle-r842896/menu",
+      "sourceTitle": "TheFork Le Cenacle menu",
+      "sourceType": "public-product",
+      "patternName": "structured dish groups with prices",
+      "whyUseful": "A marketplace menu reference for clean groups, price anchors, and skimmable dish details.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/components/menu/MenuItemCard.tsx",
+        "src/components/menu/PublicMenuExperience.tsx"
+      ],
+      "accessibilityNotes": "Adapt grouping behavior only; reduced motion keeps list browsing unchanged.",
+      "copyrightRisk": "medium",
+      "decision": "adapt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://support.toasttab.com/en/article/Setting-Up-Toast-Mobile-Order-and-Pay",
+      "sourceTitle": "Toast Mobile Order and Pay setup",
+      "sourceType": "official-doc",
+      "patternName": "table QR ordering orientation",
+      "whyUseful": "Confirms table QR flows need explicit table identity, menu browsing, cart confidence, and staff-friendly order routing.",
+      "smartMenuFit": "cart",
+      "applyToComponents": [
+        "src/components/layout/MobilePageShell.tsx",
+        "src/components/menu/PublicMenuExperience.tsx",
+        "src/components/cart/CartDrawer.tsx"
+      ],
+      "accessibilityNotes": "Keep table identity and cart totals always visible; reduced motion removes optional drawer travel via prefers-reduced-motion.",
+      "copyrightRisk": "low",
+      "decision": "adopt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://support.toasttab.com/en/article/Toast-Online-Ordering-Pro-Menu-Page-Configuration",
+      "sourceTitle": "Toast menu page configuration",
+      "sourceType": "official-doc",
+      "patternName": "branded menu header and featured items",
+      "whyUseful": "Shows the value of a branded header, selective featured items, location facts, and menu customization without changing item facts.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/components/menu/PublicMenuExperience.tsx",
+        "src/components/menu/MenuItemCard.tsx"
+      ],
+      "accessibilityNotes": "Featured states remain descriptive and visible; hover and press feedback uses prefers-reduced-motion.",
+      "copyrightRisk": "low",
+      "decision": "adopt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://squareup.com/help/us/en/article/6424-create-menus-with-square-for-restaurants",
+      "sourceTitle": "Square restaurant menu management",
+      "sourceType": "official-doc",
+      "patternName": "channel-visible structured item facts",
+      "whyUseful": "Highlights buyer-facing organization, categories, item descriptions, dietary preferences, and allergens as structured menu facts.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/components/menu/MenuItemCard.tsx",
+        "src/components/menu/MenuItemDetailSheet.tsx"
+      ],
+      "accessibilityNotes": "Allergen and dietary tags stay concrete and visible; reduced motion does not alter fact visibility.",
+      "copyrightRisk": "low",
+      "decision": "adopt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://www.getbento.com/blog/best-restaurant-mobile-website/",
+      "sourceTitle": "BentoBox mobile restaurant website guidance",
+      "sourceType": "article",
+      "patternName": "mobile hospitality quick links",
+      "whyUseful": "Recommends making menu, table booking, location, and ordering needs easy for guests who are already on the go.",
+      "smartMenuFit": "guest-menu",
+      "applyToComponents": [
+        "src/components/layout/MobilePageShell.tsx",
+        "src/components/menu/PublicMenuExperience.tsx"
+      ],
+      "accessibilityNotes": "Quick actions must be reachable by keyboard and touch; reduced motion keeps the same layout.",
+      "copyrightRisk": "low",
+      "decision": "adopt"
+    },
+    {
+      "queryId": "guest-menu-mobile",
+      "url": "https://www.getbento.com/products/online-ordering/",
+      "sourceTitle": "BentoBox restaurant ordering product",
+      "sourceType": "public-product",
+      "patternName": "mobile cart confidence",
+      "whyUseful": "Emphasizes easy ordering from mobile devices, menu management, and selective suggestions that can translate into clear cart states.",
+      "smartMenuFit": "cart",
+      "applyToComponents": [
+        "src/components/cart/CartDrawer.tsx",
+        "src/components/menu/MenuItemCard.tsx"
+      ],
+      "accessibilityNotes": "Cart state and totals remain visible; reduced motion disables optional panel travel and pulse effects.",
+      "copyrightRisk": "low",
+      "decision": "adopt"
+    },
+    {
+      "queryId": "motion-accessibility",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion",
+      "sourceTitle": "MDN prefers reduced motion",
+      "sourceType": "official-doc",
+      "patternName": "reduced motion media query",
+      "whyUseful": "Defines the platform signal used to remove, reduce, or replace non-essential motion for users who request it.",
+      "smartMenuFit": "global",
+      "applyToComponents": [
+        "src/app/globals.css",
+        "docs/product/UI_MOTION_SYSTEM.md"
+      ],
+      "accessibilityNotes": "Implementation must use prefers-reduced-motion for transitions and animations across the guest surface.",
+      "copyrightRisk": "low",
+      "decision": "adopt"
+    },
+    {
+      "queryId": "motion-accessibility",
+      "url": "https://web.dev/articles/prefers-reduced-motion",
+      "sourceTitle": "web.dev prefers reduced motion article",
+      "sourceType": "official-doc",
+      "patternName": "less movement for comfort",
+      "whyUseful": "Supports limiting decorative movement and keeping interaction feedback short, purposeful, and replaceable.",
+      "smartMenuFit": "global",
+      "applyToComponents": [
+        "src/app/globals.css",
+        "docs/product/UI_MOTION_SYSTEM.md"
+      ],
+      "accessibilityNotes": "Use prefers-reduced-motion to reduce transitions and preserve all text, status, and controls.",
+      "copyrightRisk": "low",
+      "decision": "adopt"
+    }
+  ]
+}

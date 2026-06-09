@@ -14,6 +14,6 @@ github_pr_default_draft: true
 max_ci_fix_iterations: 1
 allow_merge: false
 allow_release: false
-allow_deploy: false
+allow_deploy: true
 blueprint: smart-menu-mvp
 package_manager: pnpm

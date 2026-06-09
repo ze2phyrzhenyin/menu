@@ -79,6 +79,14 @@ function canCancelOrder(status: string) {
   return ["SUBMITTED", "ACCEPTED", "PREPARING", "READY"].includes(status);
 }
 
+function staffOrderMotionSignature(order: StaffOrder) {
+  return [
+    order.status,
+    order.updatedAt ?? "",
+    order.items.map((item) => `${item.id}:${item.status}:${item.quantity}`).join("|")
+  ].join("::");
+}
+
 function isAuthenticationError(message: string | null) {
   return message?.toLowerCase().includes("authentication") ?? false;
 }
@@ -111,13 +119,41 @@ export function StaffOrdersBoard({
   const [refreshError, setRefreshError] = useState<string | null>(null);
   const [lastRefreshedAt, setLastRefreshedAt] = useState<Date | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(false);
+  const [recentlyUpdatedOrderIds, setRecentlyUpdatedOrderIds] = useState<Set<string>>(() => new Set());
   const soundEnabledRef = useRef(false);
   const previousAttentionCountRef = useRef(0);
+  const previousOrderSignaturesRef = useRef<Map<string, string>>(new Map());
+  const updatedOrderTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const restaurantQuery = restaurantSlug ? `?restaurantSlug=${encodeURIComponent(restaurantSlug)}` : "";
 
   useEffect(() => {
     soundEnabledRef.current = soundEnabled;
   }, [soundEnabled]);
+
+  useEffect(() => {
+    return () => {
+      if (updatedOrderTimer.current) clearTimeout(updatedOrderTimer.current);
+    };
+  }, []);
+
+  const markChangedOrders = useCallback((nextOrders: StaffOrder[]) => {
+    const previous = previousOrderSignaturesRef.current;
+    const nextSignatures = new Map(nextOrders.map((order) => [order.id, staffOrderMotionSignature(order)]));
+    if (previous.size > 0) {
+      const changedIds = nextOrders
+        .filter((order) => {
+          const previousSignature = previous.get(order.id);
+          return !previousSignature || previousSignature !== nextSignatures.get(order.id);
+        })
+        .map((order) => order.id);
+      if (changedIds.length > 0) {
+        setRecentlyUpdatedOrderIds(new Set(changedIds));
+        if (updatedOrderTimer.current) clearTimeout(updatedOrderTimer.current);
+        updatedOrderTimer.current = setTimeout(() => setRecentlyUpdatedOrderIds(new Set()), 600);
+      }
+    }
+    previousOrderSignaturesRef.current = nextSignatures;
+  }, []);
 
   const loadOrders = useCallback(async () => {
     const params = new URLSearchParams();
@@ -129,11 +165,12 @@ export function StaffOrdersBoard({
     if (soundEnabledRef.current && nextAttentionCount > previousAttentionCountRef.current) {
       playAttentionTone();
     }
+    markChangedOrders(data.orders);
     previousAttentionCountRef.current = nextAttentionCount;
     setOrders(data.orders);
     setLastRefreshedAt(new Date());
     setRefreshError(null);
-  }, [restaurantSlug, statusFilter]);
+  }, [markChangedOrders, restaurantSlug, statusFilter]);
 
   useEffect(() => {
     let cancelled = false;
@@ -324,143 +361,152 @@ export function StaffOrdersBoard({
       {visibleOrders.length === 0 && !loading ? <p className="muted">{opsT(locale, "noOrdersInView")}</p> : null}
 
       <section className="ops-grid">
-        {visibleOrders.map((order) => (
-          <article className={order.needsAttention ? "ops-card ops-card-attention" : "ops-card"} key={order.id}>
-            <div className="ops-card-header">
-              <div>
-                <strong>{order.tableLabel}</strong>
-                <p className="muted">{order.orderCode}</p>
-              </div>
-              <span className="badge">{formatOrderStatus(order.status, locale)}</span>
-            </div>
-            <p className="muted">
-              {formatDateTime(order.submittedAt, locale)}
-              {formatOpsDuration(order.ageMinutes, locale) ? ` · ${opsT(locale, "age")} ${formatOpsDuration(order.ageMinutes, locale)}` : ""}
-              {formatOpsDuration(order.tableSessionAgeMinutes, locale)
-                ? ` · ${opsT(locale, "tableOpen")} ${formatOpsDuration(order.tableSessionAgeMinutes, locale)}`
-                : ""}
-            </p>
-            {order.needsAttention && order.attentionMessages?.length ? (
-              <div className="attention-alert" role="alert">
-                <strong>{opsT(locale, "attention")}</strong>
-                <span>{order.attentionMessages.join("; ")}</span>
-              </div>
-            ) : null}
-            {orderAllergenSummary(order, locale) ? (
-              <div className="allergen-alert" role="alert">
-                <strong>{opsT(locale, "allergenCheck")}</strong>
-                <span>{orderAllergenSummary(order, locale)}</span>
-              </div>
-            ) : null}
-            {order.customerNote ? (
-              <p className="notice">
-                {opsT(locale, "guestNote")}: {order.customerNote}
-              </p>
-            ) : null}
-            <div className="ops-list">
-              {order.items.map((item) => (
-                <div className="ops-row" key={item.id}>
-                  <div>
-                    <strong>
-                      {item.quantity}x {item.name}
-                    </strong>
-                    {item.customerNote ? (
-                      <p className="muted">
-                        {opsT(locale, "note")}: {item.customerNote}
-                      </p>
-                    ) : null}
-                    {item.modifiers.length > 0 ? (
-                      <ul className="cart-modifier-list">
-                        {item.modifiers.map((modifier) => (
-                          <li key={modifier.name}>
-                            {modifier.name}
-                            {modifier.priceDeltaCents > 0 ? ` +${formatCurrency(modifier.priceDeltaCents, order.currency, locale)}` : ""}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
-                    {item.allergens.length > 0 ? (
-                      <p className="danger-text">
-                        {opsT(locale, "allergens")}: {allergenText(item, locale)}
-                      </p>
-                    ) : null}
-                  </div>
-                  <span>{formatOrderStatus(item.status, locale)}</span>
+        {visibleOrders.map((order) => {
+          const cardClassName = [
+            "ops-card",
+            order.needsAttention ? "ops-card-attention" : "",
+            recentlyUpdatedOrderIds.has(order.id) ? "ops-card-updated" : ""
+          ]
+            .filter(Boolean)
+            .join(" ");
+          return (
+            <article className={cardClassName} key={order.id}>
+              <div className="ops-card-header">
+                <div>
+                  <strong>{order.tableLabel}</strong>
+                  <p className="muted">{order.orderCode}</p>
                 </div>
-              ))}
-            </div>
-            <div className="total-row">
-              <span>{opsT(locale, "total")}</span>
-              <strong>{formatCurrency(order.grandTotalCents, order.currency, locale)}</strong>
-            </div>
-            <div className="ops-actions">
-              <button
-                className="primary-button"
-                type="button"
-                disabled={order.status !== "SUBMITTED" || Boolean(busyId)}
-                onClick={() => mutate(`/api/staff/orders/${order.id}/accept`)}
-              >
-                {opsT(locale, "accept")}
-              </button>
-              <button
-                className="secondary-button"
-                type="button"
-                disabled={order.status !== "SUBMITTED" || Boolean(busyId)}
-                onClick={() => {
-                  const reason = window.prompt(opsT(locale, "reasonForRejection"));
-                  if (
-                    reason &&
-                    window.confirm(`${opsT(locale, "rejectConfirmPrefix")} ${order.orderCode}? ${opsT(locale, "rejectConfirmSuffix")}`)
-                  ) {
-                    mutate(`/api/staff/orders/${order.id}/reject`, { reason });
-                  }
-                }}
-              >
-                {opsT(locale, "reject")}
-              </button>
-              <button
-                className="secondary-button"
-                type="button"
-                disabled={order.status !== "READY" || Boolean(busyId)}
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      `${opsT(locale, "servedConfirmPrefix")} ${order.orderCode} ${opsT(locale, "servedConfirmSuffix")} ${order.tableLabel}?`
-                    )
-                  ) {
-                    mutate(`/api/staff/orders/${order.id}/status`, { status: "SERVED" });
-                  }
-                }}
-              >
-                {opsT(locale, "servedAction")}
-              </button>
-              <button
-                className="secondary-button danger-button"
-                type="button"
-                disabled={!canCancelOrder(order.status) || Boolean(busyId)}
-                onClick={() => {
-                  const reason = window.prompt(opsT(locale, "reasonForCancellation"));
-                  if (
-                    reason &&
-                    window.confirm(`${opsT(locale, "cancelConfirmPrefix")} ${order.orderCode}? ${opsT(locale, "cancelConfirmSuffix")}`)
-                  ) {
-                    mutate(`/api/staff/orders/${order.id}/status`, { status: "CANCELLED", reason });
-                  }
-                }}
-              >
-                {opsT(locale, "cancel")}
-              </button>
-              <button
-                className="secondary-button"
-                type="button"
-                disabled={!order.tableSessionId || Boolean(busyId)}
-                onClick={() => closeSession(order)}
-              >
-                {opsT(locale, "closeTable")}
-              </button>
-            </div>
-          </article>
-        ))}
+                <span className="badge">{formatOrderStatus(order.status, locale)}</span>
+              </div>
+              <p className="muted">
+                {formatDateTime(order.submittedAt, locale)}
+                {formatOpsDuration(order.ageMinutes, locale) ? ` · ${opsT(locale, "age")} ${formatOpsDuration(order.ageMinutes, locale)}` : ""}
+                {formatOpsDuration(order.tableSessionAgeMinutes, locale)
+                  ? ` · ${opsT(locale, "tableOpen")} ${formatOpsDuration(order.tableSessionAgeMinutes, locale)}`
+                  : ""}
+              </p>
+              {order.needsAttention && order.attentionMessages?.length ? (
+                <div className="attention-alert" role="alert">
+                  <strong>{opsT(locale, "attention")}</strong>
+                  <span>{order.attentionMessages.join("; ")}</span>
+                </div>
+              ) : null}
+              {orderAllergenSummary(order, locale) ? (
+                <div className="allergen-alert" role="alert">
+                  <strong>{opsT(locale, "allergenCheck")}</strong>
+                  <span>{orderAllergenSummary(order, locale)}</span>
+                </div>
+              ) : null}
+              {order.customerNote ? (
+                <p className="notice">
+                  {opsT(locale, "guestNote")}: {order.customerNote}
+                </p>
+              ) : null}
+              <div className="ops-list">
+                {order.items.map((item) => (
+                  <div className="ops-row" key={item.id}>
+                    <div>
+                      <strong>
+                        {item.quantity}x {item.name}
+                      </strong>
+                      {item.customerNote ? (
+                        <p className="muted">
+                          {opsT(locale, "note")}: {item.customerNote}
+                        </p>
+                      ) : null}
+                      {item.modifiers.length > 0 ? (
+                        <ul className="cart-modifier-list">
+                          {item.modifiers.map((modifier) => (
+                            <li key={modifier.name}>
+                              {modifier.name}
+                              {modifier.priceDeltaCents > 0 ? ` +${formatCurrency(modifier.priceDeltaCents, order.currency, locale)}` : ""}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                      {item.allergens.length > 0 ? (
+                        <p className="danger-text">
+                          {opsT(locale, "allergens")}: {allergenText(item, locale)}
+                        </p>
+                      ) : null}
+                    </div>
+                    <span>{formatOrderStatus(item.status, locale)}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="total-row">
+                <span>{opsT(locale, "total")}</span>
+                <strong>{formatCurrency(order.grandTotalCents, order.currency, locale)}</strong>
+              </div>
+              <div className="ops-actions">
+                <button
+                  className="primary-button"
+                  type="button"
+                  disabled={order.status !== "SUBMITTED" || Boolean(busyId)}
+                  onClick={() => mutate(`/api/staff/orders/${order.id}/accept`)}
+                >
+                  {opsT(locale, "accept")}
+                </button>
+                <button
+                  className="secondary-button"
+                  type="button"
+                  disabled={order.status !== "SUBMITTED" || Boolean(busyId)}
+                  onClick={() => {
+                    const reason = window.prompt(opsT(locale, "reasonForRejection"));
+                    if (
+                      reason &&
+                      window.confirm(`${opsT(locale, "rejectConfirmPrefix")} ${order.orderCode}? ${opsT(locale, "rejectConfirmSuffix")}`)
+                    ) {
+                      mutate(`/api/staff/orders/${order.id}/reject`, { reason });
+                    }
+                  }}
+                >
+                  {opsT(locale, "reject")}
+                </button>
+                <button
+                  className="secondary-button"
+                  type="button"
+                  disabled={order.status !== "READY" || Boolean(busyId)}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        `${opsT(locale, "servedConfirmPrefix")} ${order.orderCode} ${opsT(locale, "servedConfirmSuffix")} ${order.tableLabel}?`
+                      )
+                    ) {
+                      mutate(`/api/staff/orders/${order.id}/status`, { status: "SERVED" });
+                    }
+                  }}
+                >
+                  {opsT(locale, "servedAction")}
+                </button>
+                <button
+                  className="secondary-button danger-button"
+                  type="button"
+                  disabled={!canCancelOrder(order.status) || Boolean(busyId)}
+                  onClick={() => {
+                    const reason = window.prompt(opsT(locale, "reasonForCancellation"));
+                    if (
+                      reason &&
+                      window.confirm(`${opsT(locale, "cancelConfirmPrefix")} ${order.orderCode}? ${opsT(locale, "cancelConfirmSuffix")}`)
+                    ) {
+                      mutate(`/api/staff/orders/${order.id}/status`, { status: "CANCELLED", reason });
+                    }
+                  }}
+                >
+                  {opsT(locale, "cancel")}
+                </button>
+                <button
+                  className="secondary-button"
+                  type="button"
+                  disabled={!order.tableSessionId || Boolean(busyId)}
+                  onClick={() => closeSession(order)}
+                >
+                  {opsT(locale, "closeTable")}
+                </button>
+              </div>
+            </article>
+          );
+        })}
       </section>
     </main>
   );

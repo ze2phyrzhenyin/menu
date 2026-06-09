@@ -13,3 +13,5 @@ coverage/
 .DS_Store
 playwright-report/
 test-results/
+artifacts/ui-motion/screenshots/
+artifacts/ui-redesign/

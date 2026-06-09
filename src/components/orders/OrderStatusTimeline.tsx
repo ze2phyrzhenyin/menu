@@ -6,13 +6,20 @@ export function OrderStatusTimeline({ status, locale }: { status: string; locale
   const activeIndex = statusSteps.findIndex((step) => step === status);
   return (
     <div className="timeline">
-      {statusSteps.map((step, index) => (
-        <div className={`timeline-step ${index <= activeIndex ? "timeline-step-active" : ""}`} key={step}>
-          {formatOrderStatus(step, locale)}
-        </div>
-      ))}
+      {statusSteps.map((step, index) => {
+        const isReached = index <= activeIndex;
+        const isCurrent = index === activeIndex;
+        return (
+          <div
+            className={`timeline-step ${isReached ? "timeline-step-active" : ""} ${isCurrent ? "timeline-step-current" : ""}`}
+            key={step}
+          >
+            {formatOrderStatus(step, locale)}
+          </div>
+        );
+      })}
       {status === "REJECTED" || status === "CANCELLED" ? (
-        <div className="timeline-step timeline-step-active">{formatOrderStatus(status, locale)}</div>
+        <div className="timeline-step timeline-step-active timeline-step-current">{formatOrderStatus(status, locale)}</div>
       ) : null}
     </div>
   );

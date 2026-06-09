@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiClientError, getPublicOrder } from "@/lib/public-api";
 import { formatDateTime, formatOrderStatus } from "@/lib/format";
 import { t } from "@/lib/i18n";
@@ -25,6 +25,9 @@ const orderStageHintKey: Record<string, DictionaryKey> = {
 export function OrderStatusExperience({ locale, orderCode }: { locale: string; orderCode: string }) {
   const [order, setOrder] = useState<PublicOrderStatusDTO | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [statusChanged, setStatusChanged] = useState(false);
+  const previousStatus = useRef<string | null>(null);
+  const statusTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const loadOrder = useCallback(async () => {
     try {
@@ -44,6 +47,22 @@ export function OrderStatusExperience({ locale, orderCode }: { locale: string; o
   }, [loadOrder]);
   usePolling(loadOrder, 8000);
 
+  useEffect(() => {
+    if (!order?.status) return;
+    if (previousStatus.current && previousStatus.current !== order.status) {
+      setStatusChanged(true);
+      if (statusTimer.current) clearTimeout(statusTimer.current);
+      statusTimer.current = setTimeout(() => setStatusChanged(false), 240);
+    }
+    previousStatus.current = order.status;
+  }, [order?.status]);
+
+  useEffect(() => {
+    return () => {
+      if (statusTimer.current) clearTimeout(statusTimer.current);
+    };
+  }, []);
+
   return (
     <MobilePageShell
       eyebrow={order?.restaurantName ?? "Smart Menu"}
@@ -53,7 +72,7 @@ export function OrderStatusExperience({ locale, orderCode }: { locale: string; o
       {error ? <p className="danger-text">{error}</p> : null}
       {order ? (
         <>
-          <section className="order-hero-card">
+          <section className={`order-hero-card ${statusChanged ? "order-status-updated" : ""}`} aria-live="polite">
             <p className="eyebrow">Live order</p>
             <h2>{order.orderCode}</h2>
             <p className="muted">Submitted {formatDateTime(order.submittedAt, locale)}</p>
