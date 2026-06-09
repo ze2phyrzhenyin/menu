@@ -14,6 +14,7 @@ import { LanguageSelector } from "@/components/menu/LanguageSelector";
 import { MenuItemCard } from "@/components/menu/MenuItemCard";
 import { MenuItemDetailSheet } from "@/components/menu/MenuItemDetailSheet";
 import { OrderAssistantPanel } from "@/components/menu/OrderAssistantPanel";
+import { buildAuGasconDemoMenu, buildAuGasconDemoTableSession } from "@/components/menu/demo-menu";
 import { MobilePageShell } from "@/components/layout";
 
 type MenuFilter = "all" | "available" | "recommended";
@@ -82,6 +83,8 @@ export function PublicMenuExperience({
   const [searchQuery, setSearchQuery] = useState("");
   const [menuFilter, setMenuFilter] = useState<MenuFilter>("all");
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [demoMode, setDemoMode] = useState(false);
   const cart = useCartStore({
     restaurantSlug,
     tableCode,
@@ -92,6 +95,16 @@ export function PublicMenuExperience({
   useEffect(() => {
     let cancelled = false;
     async function load() {
+      if (isAuGascon(restaurantSlug)) {
+        setLoading(true);
+        setSession(buildAuGasconDemoTableSession(tableCode));
+        setMenu(buildAuGasconDemoMenu(locale));
+        setDemoMode(true);
+        setError(null);
+        setNotice(t(locale, "demoModeNotice"));
+        setLoading(false);
+        return;
+      }
       try {
         setLoading(true);
         const [sessionResult, menuResult] = await Promise.all([
@@ -102,9 +115,25 @@ export function PublicMenuExperience({
           setSession(sessionResult);
           setMenu(menuResult);
           setError(null);
+          setNotice(null);
+          setDemoMode(false);
         }
       } catch (loadError) {
-        if (!cancelled) setError(userFacingError(loadError, locale));
+        if (!cancelled) {
+          if (isAuGascon(restaurantSlug)) {
+            setSession(buildAuGasconDemoTableSession(tableCode));
+            setMenu(buildAuGasconDemoMenu(locale));
+            setDemoMode(true);
+            setError(null);
+            setNotice(t(locale, "demoModeNotice"));
+          } else {
+            setSession(null);
+            setMenu(null);
+            setDemoMode(false);
+            setNotice(null);
+            setError(userFacingError(loadError, locale));
+          }
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -179,12 +208,17 @@ export function PublicMenuExperience({
       }
       setSelectedItem(null);
       setError(null);
+      if (demoMode) setNotice(null);
     } catch {
       setError(t(locale, "soldOutError"));
     }
   }
 
   async function addRecommendationPlan(plan: RecommendationPlanDTO) {
+    if (demoMode) {
+      setNotice(t(locale, "demoModeNotice"));
+      return true;
+    }
     try {
       const latestMenu = await getPublicMenu(restaurantSlug, locale);
       setMenu(latestMenu);
@@ -209,6 +243,13 @@ export function PublicMenuExperience({
 
   async function handleSubmitOrder() {
     if (!session || submitting) return;
+    if (demoMode) {
+      setSubmitting(true);
+      cart.clearCart();
+      setNotice(t(locale, "demoOrderSubmitted"));
+      setSubmitting(false);
+      return;
+    }
     const clientRequestId =
       activeSubmitRequestId ??
       (globalThis.crypto?.randomUUID?.() ?? `guest-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
@@ -247,6 +288,7 @@ export function PublicMenuExperience({
       actions={<LanguageSelector locale={locale} restaurantSlug={restaurantSlug} tableCode={tableCode} />}
     >
       {loading ? <p className="muted">{t(locale, "menu")}...</p> : null}
+      {notice ? <p className="notice">{notice}</p> : null}
       {error ? <p className="danger-text">{error}</p> : null}
       {menu ? (
         <>
@@ -297,13 +339,15 @@ export function PublicMenuExperience({
               <strong>{isAuGascon(restaurantSlug) ? t(locale, "auGasconLocalLabel") : tableCode}</strong>
             </div>
           </section>
-          <OrderAssistantPanel
-            locale={locale}
-            restaurantSlug={restaurantSlug}
-            tableCode={tableCode}
-            sessionToken={session?.sessionToken}
-            onAddPlan={addRecommendationPlan}
-          />
+          {demoMode ? null : (
+            <OrderAssistantPanel
+              locale={locale}
+              restaurantSlug={restaurantSlug}
+              tableCode={tableCode}
+              sessionToken={session?.sessionToken}
+              onAddPlan={addRecommendationPlan}
+            />
+          )}
           <section className="menu-discovery-panel" id="menu-discovery" aria-label={t(locale, "browseMenu")}>
             <div className="menu-discovery-header">
               <div>
@@ -375,6 +419,7 @@ export function PublicMenuExperience({
         onNote={cart.updateNote}
         onSubmit={handleSubmitOrder}
         submitting={submitting}
+        notice={notice}
         error={error}
       />
     </MobilePageShell>

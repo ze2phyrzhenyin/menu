@@ -14,6 +14,7 @@ export function CartDrawer({
   onNote,
   onSubmit,
   submitting,
+  notice,
   error
 }: {
   cart: CartState;
@@ -23,6 +24,7 @@ export function CartDrawer({
   onNote(menuItemId: string, note: string): void;
   onSubmit(): void;
   submitting: boolean;
+  notice?: string | null;
   error?: string | null;
 }) {
   const [open, setOpen] = useState(false);
@@ -104,6 +106,7 @@ export function CartDrawer({
             <strong>{t(locale, "payAtRestaurantNotice")}</strong>
             <span>{t(locale, "noOnlinePaymentNotice")}</span>
           </p>
+          {notice ? <p className="notice">{notice}</p> : null}
           {error ? <p className="danger-text">{error}</p> : null}
           <button className="primary-button cart-submit-button" type="button" disabled={cart.items.length === 0 || submitting} onClick={onSubmit}>
             {submitting ? t(locale, "submittingOrder") : t(locale, "submitOrder")}

@@ -16,6 +16,7 @@ export function LanguageSelector({
           className={`pill ${option === locale ? "pill-active" : ""}`}
           href={`/${option}/r/${restaurantSlug}/t/${tableCode}`}
           key={option}
+          prefetch={false}
         >
           {option.toUpperCase()}
         </Link>
