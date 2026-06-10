@@ -10,7 +10,7 @@ export async function GET(request: Request) {
     const searchParams = new URL(request.url).searchParams;
     const { actor, restaurantId } = await requireRestaurantActor(request, {
       restaurantId: searchParams.get("restaurantId"),
-      restaurantSlug: searchParams.get("restaurantSlug") ?? "demo-bistro"
+      restaurantSlug: searchParams.get("restaurantSlug") ?? "au-gascon"
     });
     if (!canManageUsers(actor.role)) throw new DomainError("FORBIDDEN", "Actor cannot list invitations");
     return ok({ invitations: await listUserInvitations({ restaurantId }) });
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     const searchParams = new URL(request.url).searchParams;
     const { actor, restaurantId } = await requireRestaurantActor(request, {
       restaurantId: searchParams.get("restaurantId"),
-      restaurantSlug: searchParams.get("restaurantSlug") ?? "demo-bistro"
+      restaurantSlug: searchParams.get("restaurantSlug") ?? "au-gascon"
     });
     if (!canManageUsers(actor.role)) throw new DomainError("FORBIDDEN", "Actor cannot create invitations");
     const body = invitationCreateSchema.parse(await request.json());

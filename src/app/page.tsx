@@ -6,7 +6,7 @@ export default function HomePage() {
           <div>
             <p className="eyebrow">Smart Menu MVP</p>
             <h1>Local preview entry</h1>
-            <p className="muted">Open a seeded restaurant workflow directly. The current preview database includes Au Gascon and Demo Bistro.</p>
+            <p className="muted">Open the Au Gascon workflow directly with seeded guest, staff, kitchen, and admin data.</p>
           </div>
           <a className="primary-button" href="/fr/r/au-gascon/t/T01">
             Open Au Gascon menu
@@ -30,23 +30,16 @@ export default function HomePage() {
           </a>
         </article>
         <article className="ops-card">
-          <h2>Demo Bistro guest</h2>
-          <p className="muted">Small seeded menu used by the core smoke flow.</p>
-          <a className="secondary-button" href="/fr/r/demo-bistro/t/T01">
-            Guest menu
-          </a>
-        </article>
-        <article className="ops-card">
           <h2>Operations login</h2>
           <p className="muted">Demo password: demo-password-replace-before-use.</p>
           <div className="inline-actions ops-actions">
-            <a className="secondary-button" href="/fr/admin/login">
+            <a className="secondary-button" href="/fr/admin/login?restaurantSlug=au-gascon">
               Admin
             </a>
-            <a className="secondary-button" href="/fr/staff/login">
+            <a className="secondary-button" href="/fr/staff/login?restaurantSlug=au-gascon">
               Staff
             </a>
-            <a className="secondary-button" href="/fr/kitchen/login">
+            <a className="secondary-button" href="/fr/kitchen/login?restaurantSlug=au-gascon">
               Kitchen
             </a>
           </div>

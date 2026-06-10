@@ -23,14 +23,14 @@ async function loginByApi(page: import("@playwright/test").Page, email: string) 
 }
 
 async function createGarlicFixture(page: import("@playwright/test").Page) {
-  const bootstrapResponse = await page.request.get("/api/admin/bootstrap?restaurantSlug=demo-bistro");
+  const bootstrapResponse = await page.request.get("/api/admin/bootstrap?restaurantSlug=au-gascon");
   expect(bootstrapResponse.ok()).toBe(true);
   const bootstrap = (await bootstrapResponse.json()) as {
     data: { categories: Array<{ id: string }>; taxRates: Array<{ id: string }> };
   };
   const suffix = Date.now().toString(36);
   const nameFr = `Legumes a l'ail E2E ${suffix}`;
-  const createResponse = await page.request.post("/api/admin/menu-items?restaurantSlug=demo-bistro", {
+  const createResponse = await page.request.post("/api/admin/menu-items?restaurantSlug=au-gascon", {
     data: {
       categoryId: bootstrap.data.categories[0].id,
       taxRateId: bootstrap.data.taxRates[0].id,
@@ -58,7 +58,7 @@ async function createGarlicFixture(page: import("@playwright/test").Page) {
 }
 
 async function confirmAllActiveMenuReviews(page: import("@playwright/test").Page) {
-  const menuItemsResponse = await page.request.get("/api/admin/menu-items?restaurantSlug=demo-bistro");
+  const menuItemsResponse = await page.request.get("/api/admin/menu-items?restaurantSlug=au-gascon");
   expect(menuItemsResponse.ok()).toBe(true);
   const menuItemsPayload = (await menuItemsResponse.json()) as { data: { items: Array<{ id: string; isActive: boolean }> } };
   for (const item of menuItemsPayload.data.items.filter((candidate) => candidate.isActive)) {
@@ -76,14 +76,14 @@ async function confirmAllActiveMenuReviews(page: import("@playwright/test").Page
 
 async function createGuestRecommendationAuditFixture(page: import("@playwright/test").Page) {
   const sessionResponse = await page.request.post("/api/public/table-sessions", {
-    data: { restaurantSlug: "demo-bistro", tableCode: "T01" }
+    data: { restaurantSlug: "au-gascon", tableCode: "T01" }
   });
   expect(sessionResponse.ok()).toBe(true);
   const session = (await sessionResponse.json()) as { data: { sessionToken: string } };
   const rawText = "Two people, budget 45 euro, no dragon fruit, signature dishes.";
   const recommendationResponse = await page.request.post("/api/public/recommendations", {
     data: {
-      restaurantSlug: "demo-bistro",
+      restaurantSlug: "au-gascon",
       tableCode: "T01",
       sessionToken: session.data.sessionToken,
       locale: "en",
@@ -97,7 +97,7 @@ async function createGuestRecommendationAuditFixture(page: import("@playwright/t
 test.describe.serial("smart menu recommendation admin flow", () => {
   test("bulk tagging links affected dishes into focused restaurant confirmation and publish gate", async ({ page }) => {
     test.setTimeout(90_000);
-    await loginByApi(page, "owner@example.invalid");
+    await loginByApi(page, "au-owner@example.invalid");
     const rawRecommendationText = await createGuestRecommendationAuditFixture(page);
     const garlicItem = await createGarlicFixture(page);
     await confirmAllActiveMenuReviews(page);
@@ -198,7 +198,7 @@ test.describe.serial("smart menu recommendation admin flow", () => {
     expect((await reviewSaveResponse).ok()).toBe(true);
     await expect(page.getByText(`Review saved for ${garlicItem.nameFr}.`)).toBeVisible();
 
-    await page.goto("/fr/admin/menu-review/publish-gate?restaurantSlug=demo-bistro", { waitUntil: "domcontentloaded" });
+    await page.goto("/fr/admin/menu-review/publish-gate?restaurantSlug=au-gascon", { waitUntil: "domcontentloaded" });
     await expect(page.getByTestId("menu-publish-gate-status")).toContainText("Guest menu can be published");
   });
 });

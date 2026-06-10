@@ -23,7 +23,7 @@ async function loginByApi(page: import("@playwright/test").Page, email: string) 
 }
 
 async function confirmDemoMenuAndLockPublication(page: import("@playwright/test").Page) {
-  const menuItemsResponse = await page.request.get("/api/admin/menu-items?restaurantSlug=demo-bistro");
+  const menuItemsResponse = await page.request.get("/api/admin/menu-items?restaurantSlug=au-gascon");
   expect(menuItemsResponse.ok()).toBe(true);
   const menuItemsPayload = (await menuItemsResponse.json()) as { data: { items: Array<{ id: string; isActive: boolean }> } };
   for (const item of menuItemsPayload.data.items.filter((candidate) => candidate.isActive)) {
@@ -38,13 +38,13 @@ async function confirmDemoMenuAndLockPublication(page: import("@playwright/test"
     expect(reviewResponse.ok()).toBe(true);
   }
 
-  const gateResponse = await page.request.get("/api/admin/menu-review/publish-gate?restaurantSlug=demo-bistro");
+  const gateResponse = await page.request.get("/api/admin/menu-review/publish-gate?restaurantSlug=au-gascon");
   expect(gateResponse.ok()).toBe(true);
   const gatePayload = (await gateResponse.json()) as { data: { publishable: boolean; issues: unknown[] } };
   expect(gatePayload.data.publishable).toBe(true);
   expect(gatePayload.data.issues).toHaveLength(0);
 
-  const publicationResponse = await page.request.post("/api/admin/menu-review/publications?restaurantSlug=demo-bistro", {
+  const publicationResponse = await page.request.post("/api/admin/menu-review/publications?restaurantSlug=au-gascon", {
     data: { notes: "E2E locked menu before QR printing." }
   });
   expect(publicationResponse.ok()).toBe(true);
@@ -56,8 +56,8 @@ async function confirmDemoMenuAndLockPublication(page: import("@playwright/test"
 test.describe.serial("smart menu mobile browser flow", () => {
   test("guest submits order, staff accepts, kitchen marks ready, admin edits operations", async ({ page }) => {
     test.setTimeout(120_000);
-    await page.goto("/fr/r/demo-bistro/t/T01");
-    await expect(page.getByRole("heading", { name: /Demo Bistro/i })).toBeVisible();
+    await page.goto("/fr/r/au-gascon/t/T01");
+    await expect(page.getByRole("heading", { name: /Au Gascon/i })).toBeVisible();
     await expect(page.getByText(/Table 1/i)).toBeVisible();
     await expect(page.getByRole("button", { name: "Disponibles" })).toBeVisible();
     await page.getByRole("button", { name: "Disponibles" }).click();
@@ -86,7 +86,7 @@ test.describe.serial("smart menu mobile browser flow", () => {
 
     await page.goto("/fr/staff/login");
     await expect(page.getByRole("heading", { name: "Staff login" })).toBeVisible();
-    await loginByApi(page, "waiter@example.invalid");
+    await loginByApi(page, "au-waiter@example.invalid");
     await page.goto("/fr/staff/orders");
     await expect(page.getByRole("button", { name: "Refresh" })).toBeVisible();
     await expect(page.getByLabel("Alert sound")).toBeVisible();
@@ -98,7 +98,7 @@ test.describe.serial("smart menu mobile browser flow", () => {
 
     await page.goto("/fr/kitchen/login");
     await expect(page.getByRole("heading", { name: "Kitchen login" })).toBeVisible();
-    await loginByApi(page, "kitchen@example.invalid");
+    await loginByApi(page, "au-kitchen@example.invalid");
     await page.goto("/fr/kitchen");
     await expect(page.getByLabel("Search table or order")).toBeVisible();
     await expect(page.getByLabel("Kitchen sort")).toBeVisible();
@@ -115,7 +115,7 @@ test.describe.serial("smart menu mobile browser flow", () => {
 
     await page.goto("/fr/admin/login");
     await expect(page.getByRole("heading", { name: "Admin login" })).toBeVisible();
-    await loginByApi(page, "owner@example.invalid");
+    await loginByApi(page, "au-owner@example.invalid");
     const suffix = Date.now().toString(36);
     await page.goto("/fr/admin/categories", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Create category" })).toBeVisible();
@@ -174,7 +174,7 @@ test.describe.serial("smart menu mobile browser flow", () => {
 
     await page.goto("/fr/admin/users", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Create staff user" })).toBeVisible();
-    await expect(page.getByText("owner@example.invalid")).toBeAttached();
+    await expect(page.getByText("au-owner@example.invalid")).toBeAttached();
     await page.getByTestId("user-email").fill(`e2e-${suffix}@example.invalid`);
     await page.getByTestId("user-name").fill(`E2E User ${suffix}`);
     await page.getByTestId("user-role").selectOption("WAITER");
@@ -228,7 +228,7 @@ test.describe.serial("smart menu mobile browser flow", () => {
     await expect(auditDetails.getByText(/After:/)).toBeVisible();
     await page.screenshot({ path: "test-results/admin-audit-details.png", fullPage: true });
 
-    const menuResponse = await page.request.get("/api/public/restaurants/demo-bistro/menu?locale=fr");
+    const menuResponse = await page.request.get("/api/public/restaurants/au-gascon/menu?locale=fr");
     expect(menuResponse.ok()).toBe(true);
     const menuPayload = (await menuResponse.json()) as {
       data: { categories: Array<{ items: Array<{ id: string; isSoldOut: boolean }> }> };
@@ -238,12 +238,12 @@ test.describe.serial("smart menu mobile browser flow", () => {
     expect(soldOutItem?.id).toBeTruthy();
     expect(availableItem?.id).toBeTruthy();
     const soldOutSession = await page.request.post("/api/public/table-sessions", {
-      data: { restaurantSlug: "demo-bistro", tableCode: "T02" }
+      data: { restaurantSlug: "au-gascon", tableCode: "T02" }
     });
     const soldOutSessionPayload = (await soldOutSession.json()) as { data: { sessionToken: string } };
     const soldOutOrder = await page.request.post("/api/public/orders", {
       data: {
-        restaurantSlug: "demo-bistro",
+        restaurantSlug: "au-gascon",
         tableCode: "T02",
         sessionToken: soldOutSessionPayload.data.sessionToken,
         locale: "fr",
@@ -253,7 +253,7 @@ test.describe.serial("smart menu mobile browser flow", () => {
     expect(soldOutOrder.status()).toBe(409);
 
     const closedSession = await page.request.post("/api/public/table-sessions", {
-      data: { restaurantSlug: "demo-bistro", tableCode: "T02" }
+      data: { restaurantSlug: "au-gascon", tableCode: "T02" }
     });
     const closedSessionPayload = (await closedSession.json()) as { data: { id: string; sessionToken: string } };
     const closeSessionResponse = await page.request.post(`/api/staff/table-sessions/${closedSessionPayload.data.id}/close`, {
@@ -262,7 +262,7 @@ test.describe.serial("smart menu mobile browser flow", () => {
     expect(closeSessionResponse.ok()).toBe(true);
     const closedOrder = await page.request.post("/api/public/orders", {
       data: {
-        restaurantSlug: "demo-bistro",
+        restaurantSlug: "au-gascon",
         tableCode: "T02",
         sessionToken: closedSessionPayload.data.sessionToken,
         locale: "fr",
@@ -272,13 +272,13 @@ test.describe.serial("smart menu mobile browser flow", () => {
     expect(closedOrder.status()).toBe(409);
 
     const exceptionSession = await page.request.post("/api/public/table-sessions", {
-      data: { restaurantSlug: "demo-bistro", tableCode: "T01" }
+      data: { restaurantSlug: "au-gascon", tableCode: "T01" }
     });
     expect(exceptionSession.ok()).toBe(true);
     const exceptionSessionPayload = (await exceptionSession.json()) as { data: { sessionToken: string } };
     const exceptionOrderResponse = await page.request.post("/api/public/orders", {
       data: {
-        restaurantSlug: "demo-bistro",
+        restaurantSlug: "au-gascon",
         tableCode: "T01",
         sessionToken: exceptionSessionPayload.data.sessionToken,
         clientRequestId: `reject-${suffix}`,
@@ -288,8 +288,8 @@ test.describe.serial("smart menu mobile browser flow", () => {
     });
     expect(exceptionOrderResponse.ok()).toBe(true);
     const exceptionOrderPayload = (await exceptionOrderResponse.json()) as { data: { orderCode: string } };
-    await loginByApi(page, "waiter@example.invalid");
-    const staffOrdersResponse = await page.request.get("/api/staff/orders?restaurantSlug=demo-bistro&status=SUBMITTED");
+    await loginByApi(page, "au-waiter@example.invalid");
+    const staffOrdersResponse = await page.request.get("/api/staff/orders?restaurantSlug=au-gascon&status=SUBMITTED");
     expect(staffOrdersResponse.ok()).toBe(true);
     const staffOrdersPayload = (await staffOrdersResponse.json()) as {
       data: { orders: Array<{ id: string; orderCode: string }> };

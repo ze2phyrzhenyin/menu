@@ -122,7 +122,7 @@ DATABASE_URL="postgresql://..." pnpm run menu:import -- --file data/au-gascon-me
 The target restaurant with slug `au-gascon` must exist before apply, or use:
 
 ```bash
-DATABASE_URL="postgresql://..." pnpm run menu:import -- --file data/au-gascon-menu.import.json --restaurant demo-bistro --apply
+DATABASE_URL="postgresql://..." pnpm run menu:import -- --file data/au-gascon-menu.import.json --restaurant au-gascon --apply
 ```
 
 Use a disposable database first. Do not apply directly to staging or production without a backup and manual review.

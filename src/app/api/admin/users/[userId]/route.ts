@@ -1,9 +1,10 @@
 import { db } from "@/lib/db";
 import { canManageUsers } from "@/lib/permissions";
-import { assertActorCanAccessRestaurant, requireAuthActor } from "@/server/auth/guards";
+import { requireAuthActor } from "@/server/auth/guards";
 import { hashPassword } from "@/server/auth/password";
 import { handleRouteError, ok } from "@/server/http";
 import { userUpdateSchema } from "@/server/schemas/admin.schema";
+import { assertCanManageTargetUser, assertUserRoleMatchesScope } from "@/server/services/admin-user-policy.service";
 import { DomainError } from "@/server/services/order.service";
 import { writeAuditLog } from "@/server/services/audit.service";
 
@@ -13,8 +14,9 @@ export async function PATCH(request: Request, { params }: { params: { userId: st
     if (!canManageUsers(actor.role)) throw new DomainError("FORBIDDEN", "Actor cannot update users");
     const existing = await db.user.findUnique({ where: { id: params.userId } });
     if (!existing) throw new DomainError("NOT_FOUND", "User not found");
-    if (existing.restaurantId) assertActorCanAccessRestaurant(actor, existing.restaurantId);
+    assertCanManageTargetUser(actor, existing);
     const body = userUpdateSchema.parse(await request.json());
+    assertUserRoleMatchesScope({ restaurantId: existing.restaurantId, role: body.role ?? existing.role });
     const user = await db.user.update({
       where: { id: params.userId },
       data: {

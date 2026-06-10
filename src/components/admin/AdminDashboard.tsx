@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { localizedTranslationName, opsT, type OpsDictionaryKey } from "@/i18n/ops";
 import { buildFocusedReviewHref, parseFocusedReviewItemIds } from "@/lib/admin-review-focus";
 import { latestRecommendationTaggingAuditSummary } from "@/lib/admin-tagging-audit-summary";
-import { formatCurrency, formatDateTime } from "@/lib/format";
+import { formatCurrency, formatDateTime, formatOrderStatus } from "@/lib/format";
 import { menuChoiceReviewFlags, type MenuChoiceReviewModifier } from "@/lib/menu-choice-review";
 import { RECOMMENDATION_READINESS_CATALOG } from "@/lib/recommendation-readiness-catalog";
 import { parseMoneyToCents } from "@/lib/validation";
@@ -144,6 +144,33 @@ type AdminAuditLog = {
   metadata?: unknown;
   createdAt: string;
   user?: { name: string; email: string; role: string } | null;
+};
+
+type AdminOrder = {
+  id: string;
+  orderCode: string;
+  status: string;
+  paymentStatus: string;
+  tableCode: string;
+  tableLabel: string;
+  tableSessionStatus?: string | null;
+  submittedAt: string;
+  updatedAt: string;
+  customerNote?: string | null;
+  statusReason?: string | null;
+  subtotalCents: number;
+  taxTotalCents: number;
+  grandTotalCents: number;
+  currency: string;
+  items: Array<{
+    id: string;
+    name: string;
+    quantity: number;
+    status: string;
+    totalPriceCents: number;
+    customerNote?: string | null;
+    modifiers: Array<{ name: string; priceDeltaCents: number }>;
+  }>;
 };
 
 type Reports = {
@@ -423,6 +450,16 @@ async function readJson<T>(path: string, init?: RequestInit): Promise<T> {
     throw new Error(payload.error?.message ?? "Request failed");
   }
   return payload.data as T;
+}
+
+async function readOptionalJson<T>(path: string, fallback: T): Promise<T> {
+  try {
+    return await readJson<T>(path);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : null;
+    if (isAuthenticationError(message) || isAdminAccessError(message)) throw error;
+    return fallback;
+  }
 }
 
 function translationName(translations: Array<{ locale: string; name: string }>, locale = "fr") {
@@ -730,7 +767,7 @@ const emptyForm: NewItemForm = {
 };
 
 export function AdminDashboard({
-  restaurantSlug = "demo-bistro",
+  restaurantSlug = "au-gascon",
   initialSection = "overview",
   locale = "fr"
 }: {
@@ -764,6 +801,7 @@ export function AdminDashboard({
   const [selectedTaggingMenuItemIds, setSelectedTaggingMenuItemIds] = useState<string[]>([]);
   const [taggingBusy, setTaggingBusy] = useState(false);
   const [users, setUsers] = useState<AdminUser[]>([]);
+  const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [auditLogs, setAuditLogs] = useState<AdminAuditLog[]>([]);
   const [reports, setReports] = useState<Reports | null>(null);
   const [form, setForm] = useState<NewItemForm>(emptyForm);
@@ -779,6 +817,8 @@ export function AdminDashboard({
   const [reviewDrafts, setReviewDrafts] = useState<Record<string, ReviewDraft>>({});
   const [batchReviewing, setBatchReviewing] = useState(false);
   const [pilotStep, setPilotStep] = useState<PilotReviewStep>("owner");
+  const [orderStatusFilter, setOrderStatusFilter] = useState("all");
+  const [orderSearch, setOrderSearch] = useState("");
 
   useEffect(() => {
     const searchParams = typeof window === "undefined" ? null : new URLSearchParams(window.location.search);
@@ -828,6 +868,7 @@ export function AdminDashboard({
       qrData,
       tableSessionData,
       userData,
+      orderData,
       reportData,
       auditData,
       publicationData,
@@ -841,16 +882,23 @@ export function AdminDashboard({
       readJson<{ qrCodes: AdminQRCode[] }>(`/api/admin/qrcodes?${query}`),
       readJson<{ sessions: AdminTableSession[] }>(`/api/admin/table-sessions?${query}`),
       readJson<{ users: AdminUser[] }>(`/api/admin/users?${query}`),
-      readJson<Reports>(`/api/admin/reports/basic?${query}`),
-      readJson<{ logs: AdminAuditLog[] }>(`/api/admin/audit-logs?${query}`),
-      readJson<{ status: AdminPublicationStatus }>(`/api/admin/menu-review/publications?${query}`).catch(() => ({ status: null })),
-      readJson<{ readiness: RecommendationReadiness }>(`/api/admin/recommendation-readiness?${query}`),
-      readJson<{ tagging: RecommendationTagging }>(
-        `/api/admin/recommendation-tagging?${query}&termKey=${encodeURIComponent(selectedTaggingTermKey)}`
+      readOptionalJson<{ orders: AdminOrder[] }>(`/api/admin/orders?${query}`, { orders: [] }),
+      readOptionalJson<Reports>(`/api/admin/reports/basic?${query}`, {
+        orders: 0,
+        menuItems: 0,
+        openSessions: 0
+      }),
+      readOptionalJson<{ logs: AdminAuditLog[] }>(`/api/admin/audit-logs?${query}`, { logs: [] }),
+      readOptionalJson<{ status: AdminPublicationStatus | null }>(`/api/admin/menu-review/publications?${query}`, { status: null }),
+      readOptionalJson<{ readiness: RecommendationReadiness | null }>(`/api/admin/recommendation-readiness?${query}`, { readiness: null }),
+      readOptionalJson<{ tagging: RecommendationTagging | null }>(
+        `/api/admin/recommendation-tagging?${query}&termKey=${encodeURIComponent(selectedTaggingTermKey)}`,
+        { tagging: null }
       ),
-      readJson<{ summary: RecommendationFeedbackSummary }>(`/api/admin/recommendation-feedback-summary?${query}`),
-      readJson<{ requests: RecommendationAuditRequest[]; retentionPolicy: RecommendationAuditRetentionPolicy }>(
-        `/api/admin/recommendation-requests?${recommendationRequestQuery}`
+      readOptionalJson<{ summary: RecommendationFeedbackSummary | null }>(`/api/admin/recommendation-feedback-summary?${query}`, { summary: null }),
+      readOptionalJson<{ requests: RecommendationAuditRequest[]; retentionPolicy: RecommendationAuditRetentionPolicy | null }>(
+        `/api/admin/recommendation-requests?${recommendationRequestQuery}`,
+        { requests: [], retentionPolicy: null }
       )
     ]);
     setBootstrap(bootstrapData);
@@ -863,8 +911,11 @@ export function AdminDashboard({
     setRecommendationFeedbackSummary(feedbackSummaryData.summary);
     setRecommendationRequests(recommendationRequestData.requests);
     setRecommendationAuditRetentionPolicy(recommendationRequestData.retentionPolicy);
-    setSelectedTaggingMenuItemIds(taggingData.tagging.candidates.filter((candidate) => !candidate.alreadyComplete).map((candidate) => candidate.menuItemId));
+    setSelectedTaggingMenuItemIds(
+      taggingData.tagging?.candidates.filter((candidate) => !candidate.alreadyComplete).map((candidate) => candidate.menuItemId) ?? []
+    );
     setUsers(userData.users);
+    setOrders(orderData.orders);
     setAuditLogs(auditData.logs);
     setReports(reportData);
     setReviewDrafts((current) => {
@@ -1339,16 +1390,18 @@ export function AdminDashboard({
   async function closeAdminTableSession(session: AdminTableSession) {
     const reason = window.prompt(`Reason for closing ${session.table.label}`);
     if (!reason) return;
+    let allowActiveOrders = false;
     if (
       session.activeOrderCount > 0 &&
       !window.confirm(`${session.table.label} still has ${session.activeOrderCount} active order(s). Close the table session anyway?`)
     ) {
       return;
     }
+    if (session.activeOrderCount > 0) allowActiveOrders = true;
     try {
       await readJson(`/api/admin/table-sessions?${query}`, {
         method: "POST",
-        body: JSON.stringify({ sessionId: session.id, reason })
+        body: JSON.stringify({ sessionId: session.id, reason, allowActiveOrders })
       });
       await load();
       setMessage(`Closed table session for ${session.table.label}.`);
@@ -1384,6 +1437,19 @@ export function AdminDashboard({
   const isAccessError = isAdminAccessError(error);
   const shouldShowLogin = isAuthenticationError(error) || isAccessError;
   const displayedError = isAccessError ? opsT(locale, "adminRoleRequired") : error;
+  const visibleAdminOrders = useMemo(() => {
+    const normalizedQuery = orderSearch.trim().toLowerCase();
+    return orders.filter((order) => {
+      const statusMatches = orderStatusFilter === "all" || order.status === orderStatusFilter;
+      const queryMatches =
+        !normalizedQuery ||
+        `${order.orderCode} ${order.tableCode} ${order.tableLabel} ${order.items.map((item) => item.name).join(" ")}`
+          .toLowerCase()
+          .includes(normalizedQuery);
+      return statusMatches && queryMatches;
+    });
+  }, [orderSearch, orderStatusFilter, orders]);
+  const visibleAdminOrderTotalCents = visibleAdminOrders.reduce((sum, order) => sum + order.grandTotalCents, 0);
 
   return (
     <main className="ops-page">
@@ -1934,6 +2000,14 @@ export function AdminDashboard({
               <label>
                 Description FR
                 <textarea value={form.descriptionFr} onChange={(event) => setForm({ ...form, descriptionFr: event.target.value })} />
+              </label>
+              <label>
+                Description EN
+                <textarea value={form.descriptionEn} onChange={(event) => setForm({ ...form, descriptionEn: event.target.value })} />
+              </label>
+              <label>
+                Description ZH
+                <textarea value={form.descriptionZh} onChange={(event) => setForm({ ...form, descriptionZh: event.target.value })} />
               </label>
               <label>
                 Allergens
@@ -2811,8 +2885,69 @@ export function AdminDashboard({
 
       {section === "orders" ? (
         <section className="ops-card">
-          <h2>Order history</h2>
-          <p className="muted">Use the staff board for active operations. Rich history filters and revenue reports are future work.</p>
+          <div className="ops-section-header">
+            <div>
+              <h2>Order history</h2>
+              <p className="muted">
+                Recent orders for manager review. Payment is still handled outside Smart Menu; totals are order snapshots.
+              </p>
+            </div>
+            <div className="metric-mini">
+              <span>{visibleAdminOrders.length} orders</span>
+              <strong>{formatCurrency(visibleAdminOrderTotalCents, visibleAdminOrders[0]?.currency ?? "EUR", locale)}</strong>
+            </div>
+          </div>
+          <div className="ops-toolbar">
+            <label>
+              Status
+              <select value={orderStatusFilter} onChange={(event) => setOrderStatusFilter(event.target.value)}>
+                <option value="all">All active and closed</option>
+                {["SUBMITTED", "ACCEPTED", "PREPARING", "READY", "SERVED", "CANCELLED", "REJECTED"].map((status) => (
+                  <option key={status} value={status}>
+                    {formatOrderStatus(status, locale)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Search
+              <input
+                type="search"
+                placeholder="Order, table, or dish"
+                value={orderSearch}
+                onChange={(event) => setOrderSearch(event.target.value)}
+              />
+            </label>
+          </div>
+          <div className="ops-list">
+            {visibleAdminOrders.length === 0 ? <p className="muted">No orders match these filters.</p> : null}
+            {visibleAdminOrders.map((order) => (
+              <article className="ops-row" key={order.id}>
+                <div>
+                  <strong>
+                    {order.orderCode} · {order.tableLabel}
+                  </strong>
+                  <p className="muted">
+                    {formatOrderStatus(order.status, locale)} · {formatDateTime(order.submittedAt, locale)} · {order.items.length} item(s)
+                  </p>
+                  {order.customerNote ? <p className="notice">Guest note: {order.customerNote}</p> : null}
+                  {order.statusReason ? <p className="danger-text">Reason: {order.statusReason}</p> : null}
+                  <ul className="cart-modifier-list">
+                    {order.items.map((item) => (
+                      <li key={item.id}>
+                        {item.quantity}x {item.name} · {formatOrderStatus(item.status, locale)}
+                        {item.modifiers.length > 0 ? ` · ${item.modifiers.map((modifier) => modifier.name).join(", ")}` : ""}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="metric-mini">
+                  <span>{order.paymentStatus}</span>
+                  <strong>{formatCurrency(order.grandTotalCents, order.currency, locale)}</strong>
+                </div>
+              </article>
+            ))}
+          </div>
         </section>
       ) : null}
 

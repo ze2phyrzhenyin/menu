@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
-import { PrismaClient, UserRole } from "@prisma/client";
+import { PrismaClient } from "@prisma/client";
 import { hashPassword } from "../src/server/auth/password";
+import { AU_GASCON_DEMO_TABLES, AU_GASCON_DEMO_USERS } from "../scripts/au-gascon-test-data-fixtures";
 
 const databaseUrl = process.env.DATABASE_URL;
 const demoPassword = process.env.E2E_PASSWORD ?? "demo-password-replace-before-use";
@@ -85,12 +86,7 @@ async function prepareAuGasconTenant() {
     }
   });
 
-  const tables = [
-    { code: "T01", label: "Table 1", zone: "Salle", seats: 2 },
-    { code: "T02", label: "Table 2", zone: "Salle", seats: 4 },
-    { code: "TER01", label: "Terrasse 1", zone: "Terrasse", seats: 2 }
-  ];
-  for (const tableRow of tables) {
+  for (const tableRow of AU_GASCON_DEMO_TABLES) {
     const table = await prisma.diningTable.upsert({
       where: { restaurantId_code: { restaurantId: restaurant.id, code: tableRow.code } },
       update: { ...tableRow, isActive: true },
@@ -115,12 +111,7 @@ async function prepareAuGasconTenant() {
   }
 
   const passwordHash = hashPassword(demoPassword);
-  const users = [
-    { email: "au-owner@example.invalid", name: "Au Gascon Owner", role: UserRole.OWNER },
-    { email: "au-waiter@example.invalid", name: "Au Gascon Waiter", role: UserRole.WAITER },
-    { email: "au-kitchen@example.invalid", name: "Au Gascon Kitchen", role: UserRole.KITCHEN }
-  ];
-  for (const user of users) {
+  for (const user of AU_GASCON_DEMO_USERS) {
     await prisma.user.upsert({
       where: { email: user.email },
       update: {
@@ -128,7 +119,7 @@ async function prepareAuGasconTenant() {
         name: user.name,
         role: user.role,
         passwordHash,
-        isActive: true
+        isActive: user.isActive ?? true
       },
       create: {
         restaurantId: restaurant.id,
@@ -136,7 +127,7 @@ async function prepareAuGasconTenant() {
         name: user.name,
         role: user.role,
         passwordHash,
-        isActive: true
+        isActive: user.isActive ?? true
       }
     });
   }

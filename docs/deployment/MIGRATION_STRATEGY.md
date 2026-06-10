@@ -56,7 +56,7 @@ Before staging:
 5. Apply migrations to staging manually with Prisma's deploy command from the deployment environment.
 6. Run the staging smoke checklist from `STAGING_READINESS.md` and auth rehearsal from `STAGING_RUNBOOK.md`.
 
-Do not run release, deploy, force-push, or PR creation commands from this project.
+Do not run release, force-push, or PR creation commands from this project. Vercel demo/staging deployments are governed by the explicit target plus `--yes` gates in `AGENTS.md`; database migrations remain manual and require backup review.
 
 ## Data Safety Rules
 

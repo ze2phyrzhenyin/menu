@@ -14,7 +14,7 @@ export async function POST(request: Request, { params }: { params: { sessionId: 
     const session = await db.tableSession.findUnique({ where: { id: params.sessionId }, select: { restaurantId: true } });
     if (!session) throw new DomainError("NOT_FOUND", "Table session not found");
     assertActorCanAccessRestaurant(actor, session.restaurantId);
-    return ok(await closeTableSession(params.sessionId, body.staffId ?? actor.id));
+    return ok(await closeTableSession(params.sessionId, actor.id));
   } catch (error) {
     return handleRouteError(error);
   }

@@ -1,6 +1,6 @@
 # Staging Readiness
 
-This project is not deployed by automation. These notes prepare a future staging deployment without running release or deploy commands.
+This project does not deploy automatically. These notes prepare a guarded staging or public demo deployment that may be run only after an explicit user message names the target and includes `--yes`.
 
 ## Required Gates
 
@@ -46,7 +46,7 @@ Run `pnpm run pilot:handoff:strict` before handoff. It is expected to fail until
 ## Manual Checks
 
 1. Seed staging data or import a restaurant dataset.
-2. Open `/fr/r/demo-bistro/t/T01` on a mobile device.
+2. Open `/fr/r/au-gascon/t/T01` on a mobile device.
 3. Submit a test order without any payment action.
 4. Log in as waiter and accept/reject orders.
 5. Log in as kitchen and move orders through preparing/ready.
@@ -57,9 +57,10 @@ Run `pnpm run pilot:handoff:strict` before handoff. It is expected to fail until
 10. Confirm audit log entries are written for admin category, table, menu item, and user mutations.
 11. Confirm invitation email, password reset, MFA setup, recovery codes, MFA login, and logout flows on staging.
 12. Confirm no raw invitation tokens, reset tokens, MFA secrets, session tokens, or passwords appear in audit logs or email delivery metadata.
-13. Confirm no Stripe, POS, AI, receipt, invoice, release, or deploy path is enabled.
-14. Confirm deployment configuration has no demo password, real payment provider keys, POS keys, AI keys, deploy tokens, or release tokens.
+13. Confirm no Stripe, POS, AI, receipt, invoice, merge, release, or automatic deployment path is enabled.
+14. Confirm deployment configuration has no real payment provider keys, POS keys, AI keys, release tokens, or committed deploy tokens.
+15. Confirm any Vercel deployment protection, bypass-token requirement, missing database, or missing environment variable is documented before sharing the demo URL.
 
 ## Rollback
 
-Staging rollback should be handled by the hosting provider and database backup policy. This repository does not implement automatic rollback, release, or deploy commands.
+Staging rollback should be handled by the hosting provider and database backup policy. This repository does not implement automatic rollback, release, or deployment automation.

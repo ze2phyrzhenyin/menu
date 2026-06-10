@@ -5,12 +5,15 @@ const repo = vi.hoisted(() => ({
   createSession: vi.fn(),
   findSessionByToken: vi.fn(),
   listOpenTableSessions: vi.fn(),
+  countActiveOrdersForSession: vi.fn(),
   closeSession: vi.fn()
 }));
 
 vi.mock("@/server/repositories/table-session.repository", () => repo);
 
-const { assertSessionCanOrder, createOrRestoreTableSession, listOpenTableSessionsForAdmin } = await import("@/server/services/table-session.service");
+const { assertSessionCanOrder, closeTableSession, createOrRestoreTableSession, listOpenTableSessionsForAdmin } = await import(
+  "@/server/services/table-session.service"
+);
 
 const session = {
   id: "session-1",
@@ -30,7 +33,7 @@ describe("table session service", () => {
   it("creates an open table session when none exists", async () => {
     repo.findActiveSession.mockResolvedValue(null);
     repo.createSession.mockResolvedValue(session);
-    await expect(createOrRestoreTableSession("demo-bistro", "T01")).resolves.toMatchObject({
+    await expect(createOrRestoreTableSession("au-gascon", "T01")).resolves.toMatchObject({
       sessionToken: "session-token",
       status: "OPEN"
     });
@@ -38,7 +41,7 @@ describe("table session service", () => {
 
   it("reuses an open table session", async () => {
     repo.findActiveSession.mockResolvedValue(session);
-    await expect(createOrRestoreTableSession("demo-bistro", "T01")).resolves.toMatchObject({ id: "session-1" });
+    await expect(createOrRestoreTableSession("au-gascon", "T01")).resolves.toMatchObject({ id: "session-1" });
   });
 
   it("rejects closed table sessions for ordering", async () => {
@@ -107,5 +110,15 @@ describe("table session service", () => {
         activeOrderCount: 0
       }
     ]);
+  });
+
+  it("rejects closing a table session while active orders remain unless explicitly allowed", async () => {
+    repo.countActiveOrdersForSession.mockResolvedValue(1);
+    await expect(closeTableSession("session-1", "staff-1")).rejects.toMatchObject({
+      code: "CONFLICT",
+      details: { activeOrderCount: 1 }
+    });
+    await closeTableSession("session-1", "manager-1", { allowActiveOrders: true });
+    expect(repo.closeSession).toHaveBeenCalledWith("session-1", "manager-1");
   });
 });

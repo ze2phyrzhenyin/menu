@@ -39,8 +39,8 @@ function firstEnabledMenuButton(page: Page, className: "primary-button" | "secon
 
 async function runNormalFlow(context: BrowserContext) {
   const page = await context.newPage();
-  await page.goto(`${baseUrl}/fr/r/demo-bistro/t/T01`, { waitUntil: "networkidle" });
-  await page.getByRole("heading", { name: /Demo Bistro/i }).waitFor();
+  await page.goto(`${baseUrl}/fr/r/au-gascon/t/T01`, { waitUntil: "networkidle" });
+  await page.getByRole("heading", { name: /Au Gascon/i }).waitFor();
   await waitForMotionSettle(page);
   await screenshot(page, "guest-menu-normal.png");
 
@@ -63,22 +63,22 @@ async function runNormalFlow(context: BrowserContext) {
   const orderCode = page.url().split("/").pop();
   if (!orderCode) throw new Error("Order code was not present in order status URL.");
 
-  await loginByApi(context, "waiter@example.invalid");
-  await page.goto(`${baseUrl}/fr/staff/orders?restaurantSlug=demo-bistro`, { waitUntil: "networkidle" });
+  await loginByApi(context, "au-waiter@example.invalid");
+  await page.goto(`${baseUrl}/fr/staff/orders?restaurantSlug=au-gascon`, { waitUntil: "networkidle" });
   await page.locator(".ops-toolbar button.secondary-button").first().waitFor();
   await waitForMotionSettle(page);
   await screenshot(page, "staff-board-normal.png");
   const staffCard = page.locator("article.ops-card").filter({ hasText: orderCode });
   await staffCard.getByRole("button", { name: /Accept/i }).click();
 
-  await loginByApi(context, "kitchen@example.invalid");
-  await page.goto(`${baseUrl}/fr/kitchen?restaurantSlug=demo-bistro`, { waitUntil: "networkidle" });
+  await loginByApi(context, "au-kitchen@example.invalid");
+  await page.goto(`${baseUrl}/fr/kitchen?restaurantSlug=au-gascon`, { waitUntil: "networkidle" });
   await page.locator('.ops-toolbar input[type="search"]').waitFor();
   await waitForMotionSettle(page);
   await screenshot(page, "kitchen-board-normal.png");
 
-  await loginByApi(context, "owner@example.invalid");
-  await page.goto(`${baseUrl}/fr/admin/menu-review/publish-gate?restaurantSlug=demo-bistro`, { waitUntil: "networkidle" });
+  await loginByApi(context, "au-owner@example.invalid");
+  await page.goto(`${baseUrl}/fr/admin/menu-review/publish-gate?restaurantSlug=au-gascon`, { waitUntil: "networkidle" });
   await page.getByTestId("menu-publish-gate-status").waitFor();
   await waitForMotionSettle(page);
   await screenshot(page, "admin-publish-gate-normal.png");
@@ -86,8 +86,8 @@ async function runNormalFlow(context: BrowserContext) {
 
 async function runReducedMotionFlow(context: BrowserContext) {
   const page = await context.newPage();
-  await page.goto(`${baseUrl}/fr/r/demo-bistro/t/T02`, { waitUntil: "networkidle" });
-  await page.getByRole("heading", { name: /Demo Bistro/i }).waitFor();
+  await page.goto(`${baseUrl}/fr/r/au-gascon/t/T02`, { waitUntil: "networkidle" });
+  await page.getByRole("heading", { name: /Au Gascon/i }).waitFor();
   await firstEnabledMenuButton(page, "primary-button").click();
   await page.locator(".cart-toggle").click();
   await page.locator(".cart-panel").waitFor();

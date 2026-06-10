@@ -12,13 +12,13 @@ describe("admin review focus helpers", () => {
 
   it("builds a multi-item menu review href with return context", () => {
     const href = buildFocusedReviewHref({
-      restaurantSlug: "demo-bistro",
+      restaurantSlug: "au-gascon",
       menuItemIds: ["item-1", "item-2"],
-      returnTo: "/fr/admin/recommendations?restaurantSlug=demo-bistro"
+      returnTo: "/fr/admin/recommendations?restaurantSlug=au-gascon"
     });
 
     expect(href).toBe(
-      "/fr/admin/menu-review?restaurantSlug=demo-bistro&focusItemIds=item-1%2Citem-2&returnTo=%2Ffr%2Fadmin%2Frecommendations%3FrestaurantSlug%3Ddemo-bistro"
+      "/fr/admin/menu-review?restaurantSlug=au-gascon&focusItemIds=item-1%2Citem-2&returnTo=%2Ffr%2Fadmin%2Frecommendations%3FrestaurantSlug%3Dau-gascon"
     );
   });
 });

@@ -34,8 +34,8 @@ function item(input: Partial<PublicMenuItemDTO> & Pick<PublicMenuItemDTO, "id" |
 const menu: PublicMenuDTO = {
   restaurant: {
     id: "restaurant-1",
-    slug: "demo-bistro",
-    name: "Demo Bistro",
+    slug: "au-gascon",
+    name: "Au Gascon",
     defaultLocale: "fr",
     supportedLocales: ["fr", "en", "zh"],
     currency: "EUR",
@@ -115,7 +115,7 @@ const menu: PublicMenuDTO = {
 describe("structured recommendations", () => {
   it("normalizes Chinese free text into supported recommendation criteria", () => {
     const criteria = normalizeRecommendationInput({
-      restaurantSlug: "demo-bistro",
+      restaurantSlug: "au-gascon",
       locale: "zh",
       text: "我们两个人，预算 45 欧，不吃猪肉，不要太辣，想吃特色菜。"
     });
@@ -131,7 +131,7 @@ describe("structured recommendations", () => {
 
   it("treats not-too-spicy text as a mild-spice preference, not a no-spice ban", () => {
     const criteria = normalizeRecommendationInput({
-      restaurantSlug: "demo-bistro",
+      restaurantSlug: "au-gascon",
       locale: "en",
       text: "Two people, budget 45, no pork, not too spicy, signature dishes."
     });
@@ -145,7 +145,7 @@ describe("structured recommendations", () => {
 
   it("normalizes ingredient exclusions and shellfish-style restrictions into structured filters", () => {
     const criteria = normalizeRecommendationInput({
-      restaurantSlug: "demo-bistro",
+      restaurantSlug: "au-gascon",
       locale: "en",
       text: "Two people, budget 45 euro, no cilantro, no garlic, no onion, no shellfish."
     });
@@ -157,12 +157,12 @@ describe("structured recommendations", () => {
 
   it("filters newly supported ingredient exclusions when menu items are tagged", () => {
     const baseline = buildStructuredRecommendation(menu, {
-      restaurantSlug: "demo-bistro",
+      restaurantSlug: "au-gascon",
       locale: "zh",
       text: "我们两个人，预算 45 欧，不吃猪肉。"
     });
     const response = buildStructuredRecommendation(menu, {
-      restaurantSlug: "demo-bistro",
+      restaurantSlug: "au-gascon",
       locale: "zh",
       text: "我们两个人，预算 45 欧，不吃香菜，不吃猪肉。"
     });
@@ -180,7 +180,7 @@ describe("structured recommendations", () => {
 
   it("builds plans only from eligible real menu items and localized explanation text", () => {
     const response = buildStructuredRecommendation(menu, {
-      restaurantSlug: "demo-bistro",
+      restaurantSlug: "au-gascon",
       locale: "zh",
       text: "我们两个人，预算 45 欧，不吃猪肉，不要太辣，想吃特色菜。"
     });
@@ -228,7 +228,7 @@ describe("structured recommendations", () => {
           }
         ]
       },
-      { restaurantSlug: "demo-bistro", locale: "en", peopleCount: 2, budgetCents: 5000, preferences: ["signature"] }
+      { restaurantSlug: "au-gascon", locale: "en", peopleCount: 2, budgetCents: 5000, preferences: ["signature"] }
     );
 
     const setMenu = response.plans.flatMap((plan) => plan.items).find((planItem) => planItem.menuItemId === "set-menu");
@@ -238,7 +238,7 @@ describe("structured recommendations", () => {
 
   it("prioritizes a vegetable-like item when requested", () => {
     const response = buildStructuredRecommendation(menu, {
-      restaurantSlug: "demo-bistro",
+      restaurantSlug: "au-gascon",
       locale: "en",
       peopleCount: 2,
       budgetCents: 4500,
@@ -250,7 +250,7 @@ describe("structured recommendations", () => {
 
   it("returns a localized no-plan warning when the budget is too low", () => {
     const response = buildStructuredRecommendation(menu, {
-      restaurantSlug: "demo-bistro",
+      restaurantSlug: "au-gascon",
       locale: "zh",
       text: "我们两个人，预算 1 欧，想吃特色菜。"
     });
@@ -262,7 +262,7 @@ describe("structured recommendations", () => {
 
   it("returns no plans when structured restrictions exclude every eligible dish", () => {
     const response = buildStructuredRecommendation(menu, {
-      restaurantSlug: "demo-bistro",
+      restaurantSlug: "au-gascon",
       locale: "en",
       peopleCount: 2,
       budgetCents: 5000,
@@ -283,7 +283,7 @@ describe("structured recommendations", () => {
     const snapshot = (["fr", "en", "zh"] as const).map((locale) => ({
       locale,
       reason: buildStructuredRecommendation(menu, {
-        restaurantSlug: "demo-bistro",
+        restaurantSlug: "au-gascon",
         locale,
         peopleCount: 2,
         budgetCents: 4500,
@@ -291,12 +291,12 @@ describe("structured recommendations", () => {
         maxSpiceLevel: 1
       }).plans[0]?.reason,
       unsupportedRestrictionWarning: buildStructuredRecommendation(menu, {
-        restaurantSlug: "demo-bistro",
+        restaurantSlug: "au-gascon",
         locale,
         text: unsupportedTexts[locale]
       }).warnings[0],
       noPlanWarning: buildStructuredRecommendation(menu, {
-        restaurantSlug: "demo-bistro",
+        restaurantSlug: "au-gascon",
         locale,
         peopleCount: 2,
         budgetCents: 100,

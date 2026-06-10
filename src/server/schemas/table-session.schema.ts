@@ -7,6 +7,5 @@ export const createTableSessionSchema = z.object({
 });
 
 export const closeTableSessionSchema = z.object({
-  staffId: z.string().min(1).optional(),
   reason: z.string().max(500).optional()
 });

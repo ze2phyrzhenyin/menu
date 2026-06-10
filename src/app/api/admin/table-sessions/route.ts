@@ -9,7 +9,8 @@ import { closeTableSession, listOpenTableSessionsForAdmin } from "@/server/servi
 
 const closeAdminTableSessionSchema = z.object({
   sessionId: z.string().min(1),
-  reason: z.string().trim().min(1).max(500)
+  reason: z.string().trim().min(1).max(500),
+  allowActiveOrders: z.boolean().default(false)
 });
 
 export async function GET(request: Request) {
@@ -17,7 +18,7 @@ export async function GET(request: Request) {
     const searchParams = new URL(request.url).searchParams;
     const { actor, restaurantId } = await requireRestaurantActor(request, {
       restaurantId: searchParams.get("restaurantId"),
-      restaurantSlug: searchParams.get("restaurantSlug") ?? "demo-bistro"
+      restaurantSlug: searchParams.get("restaurantSlug") ?? "au-gascon"
     });
     if (!canManageSettings(actor.role)) throw new DomainError("FORBIDDEN", "Actor cannot manage table sessions");
     return ok({ sessions: await listOpenTableSessionsForAdmin(restaurantId) });
@@ -31,14 +32,14 @@ export async function POST(request: Request) {
     const searchParams = new URL(request.url).searchParams;
     const { actor, restaurantId } = await requireRestaurantActor(request, {
       restaurantId: searchParams.get("restaurantId"),
-      restaurantSlug: searchParams.get("restaurantSlug") ?? "demo-bistro"
+      restaurantSlug: searchParams.get("restaurantSlug") ?? "au-gascon"
     });
     if (!canManageSettings(actor.role)) throw new DomainError("FORBIDDEN", "Actor cannot manage table sessions");
     const body = closeAdminTableSessionSchema.parse(await request.json());
     const session = await findTableSessionScope(body.sessionId);
     if (!session) throw new DomainError("NOT_FOUND", "Table session not found");
     if (session.restaurantId !== restaurantId) throw new DomainError("FORBIDDEN", "Table session belongs to another restaurant");
-    const closed = await closeTableSession(body.sessionId, actor.id);
+    const closed = await closeTableSession(body.sessionId, actor.id, { allowActiveOrders: body.allowActiveOrders });
     await writeAuditLog({
       restaurantId,
       userId: actor.id,
@@ -47,6 +48,7 @@ export async function POST(request: Request) {
       entityId: body.sessionId,
       metadata: {
         reason: body.reason,
+        allowActiveOrders: body.allowActiveOrders,
         previousStatus: session.status,
         source: "admin_table_session_center"
       }

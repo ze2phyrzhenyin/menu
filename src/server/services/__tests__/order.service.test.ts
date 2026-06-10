@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { createOrder, DomainError, getOrderByCode, updateOrderStatus, type OrderServiceDeps } from "@/server/services/order.service";
+import {
+  createOrder,
+  DomainError,
+  getOrderByCode,
+  orderItemStatusForOrderStatus,
+  updateOrderStatus,
+  type OrderServiceDeps
+} from "@/server/services/order.service";
 import type { CreateOrderRecordInput } from "@/server/repositories/order.repository";
 
 const openSession = {
@@ -7,7 +14,7 @@ const openSession = {
   restaurantId: "restaurant-1",
   tableId: "table-1",
   status: "OPEN" as const,
-  restaurant: { slug: "demo-bistro", name: "Demo Bistro", currency: "EUR", isActive: true },
+  restaurant: { slug: "au-gascon", name: "Au Gascon", currency: "EUR", isActive: true },
   table: { code: "T01", label: "Table 1", isActive: true }
 };
 
@@ -38,7 +45,7 @@ const baseItem = {
 };
 
 const orderInput = {
-  restaurantSlug: "demo-bistro",
+  restaurantSlug: "au-gascon",
   tableCode: "T01",
   sessionToken: "session-token-123456",
   locale: "fr",
@@ -65,7 +72,7 @@ function makeDeps(overrides: Partial<OrderServiceDeps> = {}) {
       discountCents: 0,
       grandTotalCents: 1100,
       currency: "EUR",
-      restaurant: { name: "Demo Bistro" },
+      restaurant: { name: "Au Gascon" },
       table: { label: "Table 1" },
       items: []
     }),
@@ -235,6 +242,20 @@ describe("order service", () => {
     });
   });
 
+  it("passes the derived item status when whole-order status changes", async () => {
+    let syncedItemStatus: unknown;
+    const { deps } = makeDeps({
+      findOrderById: async () => ({ id: "order-1", status: "ACCEPTED" }),
+      updateOrderStatus: async (_orderId, status, itemStatus) => {
+        syncedItemStatus = itemStatus;
+        return { id: "order-1", status };
+      }
+    });
+    await updateOrderStatus("order-1", "READY", { id: "kitchen-1", role: "KITCHEN" }, undefined, deps);
+    expect(syncedItemStatus).toBe("READY");
+    expect(orderItemStatusForOrderStatus("REJECTED")).toBe("CANCELLED");
+  });
+
   it("allows staff cancellation from active orders only with a reason", async () => {
     let statusLog: unknown;
     const { deps } = makeDeps({
@@ -270,7 +291,7 @@ describe("order service", () => {
     const order = await getOrderByCode("ORD-1", deps);
     expect(order).toMatchObject({
       orderCode: "ORD-1",
-      restaurantName: "Demo Bistro",
+      restaurantName: "Au Gascon",
       paymentStatus: "NOT_REQUIRED"
     });
     expect(order).not.toHaveProperty("statusLogs");
@@ -288,7 +309,7 @@ describe("order service", () => {
         discountCents: 0,
         grandTotalCents: 1100,
         currency: "EUR",
-        restaurant: { name: "Demo Bistro" },
+        restaurant: { name: "Au Gascon" },
         table: { label: "Table 1" },
         items: [],
         statusLogs: [

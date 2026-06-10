@@ -15,7 +15,10 @@ This repository contains a local, guarded AI development workflow framework. Cod
 - Do not execute destructive git commands such as reset, path checkout, or force-push operations unless the user explicitly requests the exact operation.
 - Do not push or create PRs except through explicit user commands such as `cx push --yes`, `cx pr --yes`, or a user message that names the exact Git remote/branch and includes `--yes`.
 - GitHub uploads may use ordinary Git commands only when the user explicitly names the target remote/branch and includes `--yes`; never force-push unless the user explicitly requests the exact force-push operation.
-- Vercel deployment may be prepared or run only when the user explicitly requests the exact target and includes `--yes`; production deploys require `pnpm run build`, readiness review, externally configured environment variables, and a final user confirmation.
+- Vercel demo or staging deployments may be prepared or run only when the user explicitly names the target project/environment or URL intent and includes `--yes`.
+- A user message with the exact target and `--yes` is the required confirmation for GitHub upload and Vercel demo/staging deployment; do not stop for a second confirmation unless secrets, destructive database changes, force-push, merge, release, or production data are involved.
+- Before a Vercel demo/staging deployment, run `pnpm run build` and the relevant tests for the changed surface. Environment variables must be configured outside the repo; do not read, print, commit, or expose secrets.
+- If Vercel deployment protection, missing environment variables, or database setup blocks a public demo URL, use authenticated Vercel CLI checks only when already available, never print bypass tokens, and report the exact blocker.
 - Do not merge or release; those execution paths are not implemented.
 - This MVP must not implement merge, release, MCP, or automatic Codex execution outside the guarded `cx run --yes` flow.
 - PRs must be draft by default and protected branches must be refused for PR head branches. Direct pushes to protected branches are refused unless the user names the exact remote and branch with `--yes`, the push is non-forced, and the branch protection policy is known to permit it.
@@ -24,7 +27,7 @@ This repository contains a local, guarded AI development workflow framework. Cod
 - CI analysis must start read-only through `cx ci-analyze`.
 - CI fixes must be based on a saved analysis result and must not loop indefinitely.
 - `cx fix-ci` must not commit, push, create PRs, merge, release, or deploy.
-- Profile and config changes must not enable merge or release paths. Vercel deployment paths may be enabled only by explicit user request and must keep the confirmation gates above.
+- Profile and config changes must not enable merge or release paths. Vercel demo/staging deployment paths may be enabled only by explicit user request and must keep the confirmation gates above.
 - `cx init` is dry-run by default and must not overwrite existing target files unless `--force` is supplied.
 - Resource sync must protect user local edits by default and record `.cx/resource-lock.yaml`.
 - Do not overwrite existing AGENTS, skills, policies, prompts, docs, or templates unless the user explicitly uses the guarded overwrite flags.
@@ -102,7 +105,7 @@ This project follows the root `AGENTS.md` rules plus Smart Menu domain rules.
 - Staff, kitchen, and admin APIs must require an authenticated session and restaurant-scoped authorization.
 - Do not reintroduce mock actor access into staff/admin/admin-write routes except inside isolated tests.
 - Integration tests must use `TEST_DATABASE_URL`; do not point tests at a shared production or staging database.
-- Staging preparation may add docs and examples, but must not deploy or create release automation.
+- Staging and public demo preparation may add docs and examples. A Vercel demo/staging deployment may run only under the Git And Release Safety gates above; do not create release automation.
 - Database migrations must be reviewed manually. Do not run migration commands against staging or production without an explicit user request and backup plan.
 - Demo passwords must remain local-only and must be rejected for production-style runtime configuration.
 - Auth changes must preserve restaurant-scoped access and disabled-user blocking.

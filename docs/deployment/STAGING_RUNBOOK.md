@@ -1,6 +1,6 @@
 # Staging Runbook
 
-This runbook is a manual rehearsal guide. It does not deploy, release, push, or create PRs.
+This runbook is a manual rehearsal guide. It does not itself deploy, release, push, or create PRs. Vercel demo/staging deployments are governed by the explicit target plus `--yes` gates in `AGENTS.md`.
 
 ## Scope
 
@@ -67,7 +67,7 @@ Do not share staging while `pnpm run pilot:handoff:strict` reports blocked gates
 
 ## Product Smoke
 
-1. Guest scans `/fr/r/demo-bistro/t/T01`.
+1. Guest scans `/fr/r/au-gascon/t/T01`.
 2. Guest adds an available item and submits an order.
 3. Repeat the same submission key once and confirm the app returns the same order instead of creating a duplicate.
 4. Waiter accepts or rejects the order.

@@ -65,25 +65,25 @@ async function main() {
     return;
   }
 
-  await assertPage("/fr/r/demo-bistro/t/T01");
+  await assertPage("/fr/r/au-gascon/t/T01");
   await assertPage("/fr/staff/login");
   await assertPage("/fr/kitchen/login");
   await assertPage("/fr/admin/login");
 
   const session = await request<{ id: string; sessionToken: string }>("/api/public/table-sessions", {
     method: "POST",
-    body: JSON.stringify({ restaurantSlug: "demo-bistro", tableCode: "T01" })
+    body: JSON.stringify({ restaurantSlug: "au-gascon", tableCode: "T01" })
   });
   const menu = await request<{
     categories: Array<{ items: Array<{ id: string; isSoldOut: boolean }> }>;
-  }>("/api/public/restaurants/demo-bistro/menu?locale=fr");
+  }>("/api/public/restaurants/au-gascon/menu?locale=fr");
   const item = menu.categories.flatMap((category) => category.items).find((candidate) => !candidate.isSoldOut);
   if (!item) throw new Error("No available menu item found for E2E submit");
 
   const order = await request<{ orderCode: string }>("/api/public/orders", {
     method: "POST",
     body: JSON.stringify({
-      restaurantSlug: "demo-bistro",
+      restaurantSlug: "au-gascon",
       tableCode: "T01",
       sessionToken: session.sessionToken,
       locale: "fr",
@@ -91,10 +91,10 @@ async function main() {
     })
   });
 
-  const waiterCookie = await login("waiter@example.invalid");
+  const waiterCookie = await login("au-waiter@example.invalid");
   const staffOrders = await request<{
     orders: Array<{ id: string; orderCode: string; status: string }>;
-  }>("/api/staff/orders?restaurantSlug=demo-bistro&status=SUBMITTED", {
+  }>("/api/staff/orders?restaurantSlug=au-gascon&status=SUBMITTED", {
     headers: { cookie: waiterCookie }
   });
   const staffOrder = staffOrders.orders.find((candidate) => candidate.orderCode === order.orderCode);
@@ -104,7 +104,7 @@ async function main() {
     headers: { cookie: waiterCookie }
   });
 
-  const kitchenCookie = await login("kitchen@example.invalid");
+  const kitchenCookie = await login("au-kitchen@example.invalid");
   await request(`/api/staff/orders/${staffOrder.id}/status`, {
     method: "PATCH",
     headers: { cookie: kitchenCookie },
@@ -130,7 +130,7 @@ async function main() {
   const closedSessionOrder = await rawRequest("/api/public/orders", {
     method: "POST",
     body: JSON.stringify({
-      restaurantSlug: "demo-bistro",
+      restaurantSlug: "au-gascon",
       tableCode: "T01",
       sessionToken: session.sessionToken,
       clientRequestId: `mobile-smoke-after-close-${Date.now()}`,

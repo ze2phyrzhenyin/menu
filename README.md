@@ -243,7 +243,7 @@ DATABASE_URL="postgresql://user@localhost/smart_menu_au_gascon_e2e" E2E_PORT=320
 ## Implemented In Phase 1
 
 - Complete Prisma model for restaurants, tables, sessions, menu, translations, allergens, dietary tags, modifiers, orders, status logs, kitchen tickets, tax rates, audit logs, and reserved future integrations.
-- Idempotent demo seed for `demo-bistro`, TVA 10% / 20% / 5.5%, EU major allergens, dietary tags, categories, eight menu items, tables, QR codes, and demo staff users.
+- Idempotent demo seed for `au-gascon`, TVA 10% / 20% / 5.5%, EU major allergens, dietary tags, categories, 24 menu items, 9 tables, QR codes, and demo staff users.
 - Core pricing, tax, permissions, i18n, validation, repository, and service foundations.
 - Public, staff, and admin API route handlers with `{ data }` success responses and `{ error: { code, message, details? } }` error responses.
 - Unit tests for pricing, permissions, i18n, pricing service, and order service business rules.
@@ -314,7 +314,7 @@ The MVP uses local email/password login backed by `User.passwordHash` and `AuthS
 - Accept invitation: `/{locale}/accept-invitation?token=...`.
 - Password reset request: `/{locale}/forgot-password`.
 - Password reset confirmation: `/{locale}/reset-password?token=...`.
-- Demo seed uses restaurant slug `demo-bistro` and tables `T01`, `T02`, and `TERRASSE-1`.
+- Demo seed uses restaurant slug `au-gascon` and tables `T01` through `T05`, `BAR01`, `TER01`, `TER02`, and `VIP01`.
 
 ## Staging Readiness
 
@@ -331,7 +331,7 @@ Reviewed migrations currently included:
 - `prisma/migrations/20260528123000_menu_publications/migration.sql`
 - `prisma/migrations/20260530145000_recommendation_feedback/migration.sql`
 
-GitHub upload and Vercel deployment are allowed only as explicit, user-confirmed operations. A Codex agent must not push, create a PR, or run a Vercel deployment unless the user names the exact target and includes `--yes`. Production Vercel deployments require `pnpm run build`, readiness review, environment variables configured outside the repo, and final user confirmation.
+GitHub upload and Vercel demo/staging deployment are allowed only as explicit, user-confirmed operations. A Codex agent must not push, create a PR, or run a Vercel deployment unless the user names the exact target and includes `--yes`. A message with the exact Git remote/branch or Vercel target plus `--yes` is the required confirmation for demo/staging delivery. Before Vercel deployment, run `pnpm run build` and relevant tests, keep environment variables outside the repo, and report any Vercel protection or database blocker without exposing secrets or bypass tokens.
 
 No command in this project merges, releases, connects Stripe, connects POS, or calls external AI. These remain outside the V1 boundary.
 

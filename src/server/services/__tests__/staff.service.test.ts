@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DomainError } from "@/server/services/order.service";
-import { acceptOrder, operationalAlertForOrder, rejectOrder, updateMenuItemAvailability } from "@/server/services/staff.service";
+import { acceptOrder, listStaffOrders, operationalAlertForOrder, rejectOrder, updateMenuItemAvailability } from "@/server/services/staff.service";
 
 describe("staff service permission gates", () => {
   it("rejects kitchen actor when accepting orders", async () => {
@@ -16,6 +16,13 @@ describe("staff service permission gates", () => {
   it("rejects kitchen actor when toggling sold out state", async () => {
     await expect(updateMenuItemAvailability("item-1", { isSoldOut: true }, { id: "kitchen-1", role: "KITCHEN" })).rejects.toMatchObject({
       code: "FORBIDDEN"
+    });
+  });
+
+  it("rejects invalid order status filters", async () => {
+    await expect(listStaffOrders({ restaurantId: "restaurant-1", status: "READY,BOGUS" })).rejects.toMatchObject({
+      code: "VALIDATION_ERROR",
+      details: { invalid: ["BOGUS"] }
     });
   });
 });

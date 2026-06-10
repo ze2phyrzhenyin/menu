@@ -1,6 +1,6 @@
 # Deployment Configuration Review
 
-This checklist prepares staging manually. It does not deploy, release, push, create PRs, or upload secrets.
+This checklist prepares staging manually. It does not itself deploy, release, push, create PRs, or upload secrets. Vercel demo/staging deployments are governed by the explicit target plus `--yes` gates in `AGENTS.md`.
 
 ## Required Environment Variables
 
@@ -25,7 +25,7 @@ Planned passkey variables, not active until WebAuthn is implemented:
 - Do not commit `.env`.
 - Do not use demo passwords in staging.
 - Do not reuse development `AUTH_SECRET`.
-- Do not configure Stripe, POS, AI provider keys, release tokens, deploy tokens, or production payment credentials for v1.
+- Do not configure Stripe, POS, AI provider keys, release tokens, committed deploy tokens, or production payment credentials for v1.
 - Do not run integration tests against shared staging data.
 
 ## Database Backup And Rollback
@@ -39,7 +39,7 @@ Before a manual staging migration:
 5. Apply to staging only after backup confirmation.
 6. Run smoke validation.
 
-Rollback is provider/manual only for now. This repository intentionally does not implement automated rollback or deploy commands.
+Rollback is provider/manual only for now. This repository intentionally does not implement automated rollback, merge, or release commands.
 
 ## Demo Password Gate
 
@@ -66,4 +66,4 @@ Capture these before a staging handoff:
 - Migration drift.
 - Demo password accepted in production-style runtime.
 - Any raw token, password, MFA secret, IP, or user-agent in logs/audit/email metadata.
-- Any live Stripe/POS/AI/deploy/release configuration appearing in staging.
+- Any live Stripe/POS/AI/release configuration, or deployment configuration outside the `AGENTS.md` gates, appearing in staging.

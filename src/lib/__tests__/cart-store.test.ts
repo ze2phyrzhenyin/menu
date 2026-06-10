@@ -54,7 +54,7 @@ describe("cart store", () => {
   });
 
   it("uses restaurant, table, and session in storage key", () => {
-    expect(buildCartStorageKey("demo-bistro", "T01", "session-token")).toBe("smart-menu-cart:demo-bistro:T01:session-token");
+    expect(buildCartStorageKey("au-gascon", "T01", "session-token")).toBe("smart-menu-cart:au-gascon:T01:session-token");
   });
 
   it("keeps combo choices as separate cart lines", () => {

@@ -5,6 +5,7 @@ import { hashToken } from "@/server/auth/session";
 import { addDays, createSecureToken, getPublicAppUrl } from "@/server/auth/tokens";
 import { sendAppEmail } from "@/server/email/provider";
 import { writeAuditLog } from "@/server/services/audit.service";
+import { assertRestaurantUserRole } from "@/server/services/admin-user-policy.service";
 import { DomainError } from "@/server/services/order.service";
 
 export async function listUserInvitations(input: { restaurantId: string }) {
@@ -31,6 +32,7 @@ export async function createUserInvitation(input: {
   role: UserRole;
   invitedByUserId?: string | null;
 }) {
+  assertRestaurantUserRole(input.role);
   const email = input.email.trim().toLowerCase();
   const existing = await db.user.findUnique({ where: { email } });
   if (existing) throw new DomainError("CONFLICT", "A user with this email already exists");

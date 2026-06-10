@@ -14,7 +14,7 @@ export async function GET(request: Request) {
     const searchParams = new URL(request.url).searchParams;
     const { actor } = await requireRestaurantActor(request, {
       restaurantId: searchParams.get("restaurantId"),
-      restaurantSlug: searchParams.get("restaurantSlug") ?? "demo-bistro"
+      restaurantSlug: searchParams.get("restaurantSlug") ?? "au-gascon"
     });
     if (!canManageMenu(actor.role)) throw new DomainError("FORBIDDEN", "Actor cannot inspect recommendation readiness");
     const readiness = await getRecommendationReadiness();
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     const searchParams = new URL(request.url).searchParams;
     const { actor, restaurantId } = await requireRestaurantActor(request, {
       restaurantId: searchParams.get("restaurantId"),
-      restaurantSlug: searchParams.get("restaurantSlug") ?? "demo-bistro"
+      restaurantSlug: searchParams.get("restaurantSlug") ?? "au-gascon"
     });
     if (!canManageMenu(actor.role)) throw new DomainError("FORBIDDEN", "Actor cannot complete recommendation readiness");
     const body = recommendationReadinessCompleteSchema.parse(await request.json().catch(() => ({})));

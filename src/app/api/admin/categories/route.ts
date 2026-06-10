@@ -12,7 +12,7 @@ export async function GET(request: Request) {
     const searchParams = new URL(request.url).searchParams;
     const { actor, restaurantId } = await requireRestaurantActor(request, {
       restaurantId: searchParams.get("restaurantId"),
-      restaurantSlug: searchParams.get("restaurantSlug") ?? "demo-bistro"
+      restaurantSlug: searchParams.get("restaurantSlug") ?? "au-gascon"
     });
     if (!canManageMenu(actor.role)) throw new DomainError("FORBIDDEN", "Actor cannot list categories");
     const categories = await listAdminCategories({
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     const searchParams = new URL(request.url).searchParams;
     const { actor, restaurantId } = await requireRestaurantActor(request, {
       restaurantId: searchParams.get("restaurantId"),
-      restaurantSlug: searchParams.get("restaurantSlug") ?? "demo-bistro"
+      restaurantSlug: searchParams.get("restaurantSlug") ?? "au-gascon"
     });
     if (!canManageMenu(actor.role)) throw new DomainError("FORBIDDEN", "Actor cannot create categories");
     const body = categoryInputSchema.parse(await request.json());

@@ -118,7 +118,7 @@ const blockerGuidance: Record<string, string> = {
 
 export function AdminMenuItemEditor({
   itemId,
-  restaurantSlug = "demo-bistro",
+  restaurantSlug = "au-gascon",
   locale = "fr"
 }: {
   itemId: string;

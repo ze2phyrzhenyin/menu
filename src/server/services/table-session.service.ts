@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import {
   closeSession,
+  countActiveOrdersForSession,
   createSession,
   findActiveSession,
   findSessionByToken,
@@ -40,7 +41,13 @@ export async function createOrRestoreTableSession(restaurantSlug: string, tableC
   return toTableSessionDTO(created);
 }
 
-export async function closeTableSession(sessionId: string, staffId?: string) {
+export async function closeTableSession(sessionId: string, staffId?: string, options: { allowActiveOrders?: boolean } = {}) {
+  if (!options.allowActiveOrders) {
+    const activeOrderCount = await countActiveOrdersForSession(sessionId);
+    if (activeOrderCount > 0) {
+      throw new DomainError("CONFLICT", "Table session still has active orders", { activeOrderCount });
+    }
+  }
   return closeSession(sessionId, staffId);
 }
 

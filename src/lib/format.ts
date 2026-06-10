@@ -2,31 +2,37 @@ import type { PublicAllergenDTO } from "@/types/public-menu";
 
 const orderStatusLabels = {
   fr: {
+    PENDING: "En attente",
     SUBMITTED: "Envoyee, en attente de confirmation",
     ACCEPTED: "Confirmee par le restaurant",
     PREPARING: "En preparation",
     READY: "Prete",
     SERVED: "Servie",
     REJECTED: "Refusee",
-    CANCELLED: "Annulee"
+    CANCELLED: "Annulee",
+    UNAVAILABLE: "Indisponible"
   },
   en: {
+    PENDING: "Pending",
     SUBMITTED: "Submitted, waiting for confirmation",
     ACCEPTED: "Accepted by the restaurant",
     PREPARING: "Preparing",
     READY: "Ready",
     SERVED: "Served",
     REJECTED: "Rejected",
-    CANCELLED: "Cancelled"
+    CANCELLED: "Cancelled",
+    UNAVAILABLE: "Unavailable"
   },
   zh: {
+    PENDING: "待处理",
     SUBMITTED: "已提交，等待餐厅确认",
     ACCEPTED: "餐厅已确认",
     PREPARING: "厨房制作中",
     READY: "菜品已完成",
     SERVED: "已送达",
     REJECTED: "餐厅已拒绝",
-    CANCELLED: "订单已取消"
+    CANCELLED: "订单已取消",
+    UNAVAILABLE: "不可供应"
   }
 } as const;
 

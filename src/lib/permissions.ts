@@ -25,7 +25,7 @@ export function canRejectOrders(role: ActorRole): boolean {
 }
 
 export function canUpdateKitchenStatus(role: ActorRole): boolean {
-  return hasRole(role, ["MANAGER", "WAITER", "KITCHEN", "ADMIN"]);
+  return hasRole(role, ["MANAGER", "KITCHEN", "ADMIN"]);
 }
 
 export function canManageUsers(role: ActorRole): boolean {

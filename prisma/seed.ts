@@ -1,10 +1,12 @@
-import { PrismaClient, UserRole } from "@prisma/client";
+import { PrismaClient } from "@prisma/client";
 import { hashPassword } from "../src/server/auth/password";
+import { AU_GASCON_DEMO_TABLES, AU_GASCON_DEMO_USERS } from "../scripts/au-gascon-test-data-fixtures";
 
 const prisma = new PrismaClient();
 
 const DEMO_PASSWORD_FOR_LOCAL_DEV_ONLY = "demo-password-replace-before-use";
 const DEMO_PASSWORD_HASH = hashPassword(DEMO_PASSWORD_FOR_LOCAL_DEV_ONLY);
+const retiredRestaurantSlugs = [["demo", "bistro"].join("-")];
 
 const allergenRows = [
   ["gluten", "Gluten", "Gluten", "麸质"],
@@ -71,11 +73,13 @@ async function resetItemRelations(menuItemId: string) {
 }
 
 async function main() {
+  await prisma.restaurant.deleteMany({ where: { slug: { in: retiredRestaurantSlugs } } });
+
   const restaurant = await prisma.restaurant.upsert({
-    where: { slug: "demo-bistro" },
+    where: { slug: "au-gascon" },
     update: {
-      name: "Demo Bistro",
-      legalName: "Demo Bistro SARL",
+      name: "Au Gascon",
+      legalName: "Au Gascon",
       defaultLocale: "fr",
       supportedLocales: ["fr", "en", "zh"],
       currency: "EUR",
@@ -83,9 +87,9 @@ async function main() {
       isActive: true
     },
     create: {
-      slug: "demo-bistro",
-      name: "Demo Bistro",
-      legalName: "Demo Bistro SARL",
+      slug: "au-gascon",
+      name: "Au Gascon",
+      legalName: "Au Gascon",
       defaultLocale: "fr",
       supportedLocales: ["fr", "en", "zh"],
       currency: "EUR",
@@ -167,13 +171,14 @@ async function main() {
   const allergenByCode = Object.fromEntries((await prisma.allergen.findMany()).map((row) => [row.code, row]));
   const tagByCode = Object.fromEntries((await prisma.dietaryTag.findMany()).map((row) => [row.code, row]));
 
-  type DemoMenuItem = {
+  type SeedMenuItem = {
     sku: string;
     categoryId: string;
     taxRateId: string;
     basePriceCents: number;
     isRecommended?: boolean;
     isSignature?: boolean;
+    isNew?: boolean;
     isSoldOut?: boolean;
     isAlcohol?: boolean;
     estimatedPrepMinutes?: number;
@@ -184,7 +189,7 @@ async function main() {
     translations: Record<string, { name: string; description: string; highlights?: string }>;
   };
 
-  const items: DemoMenuItem[] = [
+  const items: SeedMenuItem[] = [
     {
       sku: "ENT-SOUP-ONION",
       categoryId: starters.id,
@@ -304,6 +309,241 @@ async function main() {
         en: { name: "Creme brulee", description: "Vanilla custard with crisp caramel." },
         zh: { name: "焦糖布丁", description: "香草奶油布丁配脆焦糖。" }
       }
+    },
+    {
+      sku: "ENT-ESCARGOTS",
+      categoryId: starters.id,
+      taxRateId: tax10.id,
+      basePriceCents: 1180,
+      isSignature: true,
+      estimatedPrepMinutes: 12,
+      allergens: ["molluscs", "milk"],
+      tags: ["signature"],
+      translations: {
+        fr: { name: "Escargots au beurre persille", description: "Escargots, beurre ail-persil et pain grille." },
+        en: { name: "Parsley butter snails", description: "Snails with garlic parsley butter and toasted bread." },
+        zh: { name: "欧芹黄油焗蜗牛", description: "蜗牛配蒜香欧芹黄油和烤面包。" }
+      }
+    },
+    {
+      sku: "ENT-SALMON-RILLETTES",
+      categoryId: starters.id,
+      taxRateId: tax10.id,
+      basePriceCents: 1040,
+      isRecommended: true,
+      estimatedPrepMinutes: 8,
+      suitableForSharing: true,
+      allergens: ["fish", "milk", "mustard"],
+      tags: ["seafood"],
+      translations: {
+        fr: { name: "Rillettes de saumon", description: "Saumon, fromage frais, citron et toast." },
+        en: { name: "Salmon rillettes", description: "Salmon, fresh cheese, lemon and toast." },
+        zh: { name: "三文鱼酱", description: "三文鱼、鲜奶酪、柠檬和吐司。" }
+      }
+    },
+    {
+      sku: "ENT-CHARCUTERIE",
+      categoryId: starters.id,
+      taxRateId: tax10.id,
+      basePriceCents: 1320,
+      suitableForSharing: true,
+      allergens: ["gluten"],
+      tags: ["pork"],
+      translations: {
+        fr: { name: "Planche de charcuterie", description: "Jambon, saucisson, cornichons et pain." },
+        en: { name: "Charcuterie board", description: "Ham, dry sausage, pickles and bread." },
+        zh: { name: "冷切肉拼盘", description: "火腿、干香肠、酸黄瓜和面包。" }
+      }
+    },
+    {
+      sku: "ENT-TOMATO-CARPACCIO",
+      categoryId: starters.id,
+      taxRateId: tax10.id,
+      basePriceCents: 790,
+      isNew: true,
+      suitableForKids: true,
+      allergens: [],
+      tags: ["vegan", "vegetarian", "gluten-free-friendly"],
+      translations: {
+        fr: { name: "Carpaccio de tomates", description: "Tomates anciennes, basilic et huile d'olive." },
+        en: { name: "Tomato carpaccio", description: "Heritage tomatoes, basil and olive oil." },
+        zh: { name: "番茄薄片沙拉", description: "传统番茄、罗勒和橄榄油。" }
+      }
+    },
+    {
+      sku: "MAIN-DUCK-CONFIT",
+      categoryId: mains.id,
+      taxRateId: tax10.id,
+      basePriceCents: 2260,
+      isRecommended: true,
+      isSignature: true,
+      estimatedPrepMinutes: 22,
+      allergens: [],
+      tags: ["signature"],
+      translations: {
+        fr: { name: "Confit de canard", description: "Cuisse confite, pommes sarladaises et salade." },
+        en: { name: "Duck confit", description: "Confit duck leg, Sarlat potatoes and salad." },
+        zh: { name: "油封鸭腿", description: "油封鸭腿、萨拉达土豆和沙拉。" }
+      }
+    },
+    {
+      sku: "MAIN-CHICKEN-SUPREME",
+      categoryId: mains.id,
+      taxRateId: tax10.id,
+      basePriceCents: 1740,
+      estimatedPrepMinutes: 17,
+      suitableForKids: true,
+      allergens: ["milk"],
+      tags: ["chicken"],
+      translations: {
+        fr: { name: "Supreme de poulet", description: "Volaille fermiere, puree et jus creme." },
+        en: { name: "Chicken supreme", description: "Farm chicken, mash and cream jus." },
+        zh: { name: "鸡胸主菜", description: "农场鸡肉、土豆泥和奶油汁。" }
+      }
+    },
+    {
+      sku: "MAIN-PORK-BELLY",
+      categoryId: mains.id,
+      taxRateId: tax10.id,
+      basePriceCents: 1680,
+      estimatedPrepMinutes: 19,
+      allergens: ["mustard"],
+      tags: ["pork"],
+      translations: {
+        fr: { name: "Poitrine de porc confite", description: "Porc confit, moutarde douce et legumes rotis." },
+        en: { name: "Confit pork belly", description: "Confit pork, mild mustard and roasted vegetables." },
+        zh: { name: "油封猪五花", description: "猪肉、温和芥末和烤蔬菜。" }
+      }
+    },
+    {
+      sku: "MAIN-MUSHROOM-RISOTTO",
+      categoryId: mains.id,
+      taxRateId: tax10.id,
+      basePriceCents: 1580,
+      isNew: true,
+      estimatedPrepMinutes: 16,
+      allergens: [],
+      tags: ["vegan", "vegetarian", "gluten-free-friendly"],
+      translations: {
+        fr: { name: "Risotto aux champignons", description: "Riz cremeux vegetal, champignons et herbes." },
+        en: { name: "Mushroom risotto", description: "Plant-based creamy rice, mushrooms and herbs." },
+        zh: { name: "蘑菇烩饭", description: "植物基奶油米饭、蘑菇和香草。" }
+      }
+    },
+    {
+      sku: "MAIN-BEEF-DAUBE",
+      categoryId: mains.id,
+      taxRateId: tax10.id,
+      basePriceCents: 1980,
+      isRecommended: true,
+      estimatedPrepMinutes: 21,
+      allergens: ["celery", "sulfites"],
+      tags: ["beef", "spicy"],
+      translations: {
+        fr: { name: "Daube de boeuf", description: "Boeuf mijote au vin rouge, carottes et herbes." },
+        en: { name: "Beef daube", description: "Beef braised in red wine with carrots and herbs." },
+        zh: { name: "红酒炖牛肉", description: "红酒慢炖牛肉、胡萝卜和香草。" }
+      }
+    },
+    {
+      sku: "MAIN-SEAFOOD-PASTA",
+      categoryId: mains.id,
+      taxRateId: tax10.id,
+      basePriceCents: 2140,
+      isSoldOut: true,
+      estimatedPrepMinutes: 18,
+      allergens: ["gluten", "crustaceans", "molluscs", "fish"],
+      tags: ["seafood"],
+      translations: {
+        fr: { name: "Pates aux fruits de mer", description: "Pates fraiches, coquillages, crevettes et sauce tomate." },
+        en: { name: "Seafood pasta", description: "Fresh pasta, shellfish, prawns and tomato sauce." },
+        zh: { name: "海鲜意面", description: "鲜意面、贝类、虾和番茄酱。" }
+      }
+    },
+    {
+      sku: "DRINK-WINE-WHITE",
+      categoryId: drinks.id,
+      taxRateId: tax20.id,
+      basePriceCents: 650,
+      isAlcohol: true,
+      allergens: ["sulfites"],
+      tags: ["alcohol"],
+      translations: {
+        fr: { name: "Verre de vin blanc", description: "Vin blanc sec, 12 cl." },
+        en: { name: "Glass of white wine", description: "Dry white wine, 12 cl." },
+        zh: { name: "杯装白葡萄酒", description: "干白葡萄酒，12 cl。" }
+      }
+    },
+    {
+      sku: "DRINK-APPLE-JUICE",
+      categoryId: drinks.id,
+      taxRateId: tax55.id,
+      basePriceCents: 390,
+      suitableForKids: true,
+      allergens: [],
+      tags: [],
+      translations: {
+        fr: { name: "Jus de pomme artisanal", description: "Jus de pomme trouble, 25 cl." },
+        en: { name: "Craft apple juice", description: "Cloudy apple juice, 25 cl." },
+        zh: { name: "手工苹果汁", description: "浑浊苹果汁，25 cl。" }
+      }
+    },
+    {
+      sku: "DRINK-COFFEE",
+      categoryId: drinks.id,
+      taxRateId: tax10.id,
+      basePriceCents: 260,
+      allergens: [],
+      tags: [],
+      translations: {
+        fr: { name: "Cafe espresso", description: "Cafe court, servi apres le repas." },
+        en: { name: "Espresso", description: "Short coffee served after the meal." },
+        zh: { name: "意式浓缩", description: "餐后短咖啡。" }
+      }
+    },
+    {
+      sku: "DESSERT-CHOCOLATE-MOUSSE",
+      categoryId: desserts.id,
+      taxRateId: tax55.id,
+      basePriceCents: 720,
+      isSignature: true,
+      suitableForKids: true,
+      allergens: ["eggs", "milk"],
+      tags: ["vegetarian"],
+      translations: {
+        fr: { name: "Mousse au chocolat", description: "Chocolat noir, creme fouettee et cacao." },
+        en: { name: "Chocolate mousse", description: "Dark chocolate, whipped cream and cocoa." },
+        zh: { name: "巧克力慕斯", description: "黑巧克力、打发奶油和可可。" }
+      }
+    },
+    {
+      sku: "DESSERT-FRUIT-SORBET",
+      categoryId: desserts.id,
+      taxRateId: tax55.id,
+      basePriceCents: 640,
+      isNew: true,
+      suitableForKids: true,
+      allergens: [],
+      tags: ["vegan", "vegetarian", "gluten-free-friendly"],
+      translations: {
+        fr: { name: "Sorbet fruits rouges", description: "Sorbet maison aux fruits rouges." },
+        en: { name: "Red fruit sorbet", description: "House red fruit sorbet." },
+        zh: { name: "红果雪葩", description: "自制红色水果雪葩。" }
+      }
+    },
+    {
+      sku: "DESSERT-CHEESE-PLATE",
+      categoryId: desserts.id,
+      taxRateId: tax10.id,
+      basePriceCents: 980,
+      suitableForSharing: true,
+      allergens: ["milk", "nuts"],
+      tags: ["vegetarian"],
+      translations: {
+        fr: { name: "Assiette de fromages", description: "Selection de fromages, noix et pain." },
+        en: { name: "Cheese plate", description: "Cheese selection, walnuts and bread." },
+        zh: { name: "奶酪拼盘", description: "精选奶酪、核桃和面包。" }
+      }
     }
   ];
 
@@ -320,6 +560,7 @@ async function main() {
         isSoldOut: Boolean(item.isSoldOut),
         isRecommended: Boolean(item.isRecommended),
         isSignature: Boolean(item.isSignature),
+        isNew: Boolean(item.isNew),
         isAlcohol: Boolean(item.isAlcohol),
         estimatedPrepMinutes: item.estimatedPrepMinutes,
         suitableForKids: Boolean(item.suitableForKids),
@@ -337,6 +578,7 @@ async function main() {
         isSoldOut: Boolean(item.isSoldOut),
         isRecommended: Boolean(item.isRecommended),
         isSignature: Boolean(item.isSignature),
+        isNew: Boolean(item.isNew),
         isAlcohol: Boolean(item.isAlcohol),
         estimatedPrepMinutes: item.estimatedPrepMinutes,
         suitableForKids: Boolean(item.suitableForKids),
@@ -377,11 +619,7 @@ async function main() {
     }
   }
 
-  const tableRows = [
-    { code: "T01", label: "Table 1", zone: "Salle", seats: 2 },
-    { code: "T02", label: "Table 2", zone: "Salle", seats: 4 },
-    { code: "TER01", label: "Terrasse 1", zone: "Terrasse", seats: 2 }
-  ];
+  const tableRows = AU_GASCON_DEMO_TABLES;
   for (const tableRow of tableRows) {
     const table = await prisma.diningTable.upsert({
       where: { restaurantId_code: { restaurantId: restaurant.id, code: tableRow.code } },
@@ -406,22 +644,18 @@ async function main() {
     });
   }
 
-  const users = [
-    { email: "owner@example.invalid", name: "Demo Owner", role: UserRole.OWNER },
-    { email: "waiter@example.invalid", name: "Demo Waiter", role: UserRole.WAITER },
-    { email: "kitchen@example.invalid", name: "Demo Kitchen", role: UserRole.KITCHEN }
-  ];
+  const users = AU_GASCON_DEMO_USERS;
   for (const user of users) {
     await prisma.user.upsert({
       where: { email: user.email },
-      update: { restaurantId: restaurant.id, name: user.name, role: user.role, passwordHash: DEMO_PASSWORD_HASH, isActive: true },
+      update: { restaurantId: restaurant.id, name: user.name, role: user.role, passwordHash: DEMO_PASSWORD_HASH, isActive: user.isActive ?? true },
       create: {
         restaurantId: restaurant.id,
         email: user.email,
         name: user.name,
         role: user.role,
         passwordHash: DEMO_PASSWORD_HASH,
-        isActive: true
+        isActive: user.isActive ?? true
       }
     });
   }
@@ -430,7 +664,8 @@ async function main() {
     restaurant: restaurant.slug,
     taxRates: ["TVA 10%", "TVA 20%", "TVA 5.5%"],
     menuItems: items.length,
-    tables: tableRows.length
+    tables: tableRows.length,
+    users: users.length
   });
 }
 

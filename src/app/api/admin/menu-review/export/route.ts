@@ -27,11 +27,11 @@ export async function GET(request: Request) {
 
     const { actor, restaurantId } = await requireRestaurantActor(request, {
       restaurantId: searchParams.get("restaurantId"),
-      restaurantSlug: searchParams.get("restaurantSlug") ?? "demo-bistro"
+      restaurantSlug: searchParams.get("restaurantSlug") ?? "au-gascon"
     });
     if (!canManageMenu(actor.role)) throw new DomainError("FORBIDDEN", "Actor cannot export menu compliance review");
 
-    const restaurantSlug = searchParams.get("restaurantSlug") ?? "demo-bistro";
+    const restaurantSlug = searchParams.get("restaurantSlug") ?? "au-gascon";
     const generatedAt = new Date().toISOString();
     const rows = filterMenuComplianceReviewExportRows(await listMenuComplianceReviewExportRows({ restaurantId }), filter);
     if (format === "csv") {

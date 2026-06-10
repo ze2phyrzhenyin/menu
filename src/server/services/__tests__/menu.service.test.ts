@@ -42,8 +42,8 @@ describe("menu service", () => {
   it("returns public menu with sold out marker and allergens", async () => {
     repo.findPublicMenuByRestaurantSlug.mockResolvedValue({
       id: "restaurant-1",
-      slug: "demo-bistro",
-      name: "Demo Bistro",
+      slug: "au-gascon",
+      name: "Au Gascon",
       defaultLocale: "fr",
       supportedLocales: ["fr", "en", "zh"],
       currency: "EUR",
@@ -58,7 +58,7 @@ describe("menu service", () => {
         }
       ]
     });
-    const menu = await getPublicMenu("demo-bistro", "en");
+    const menu = await getPublicMenu("au-gascon", "en");
     expect(menu.categories[0].items[0]).toMatchObject({
       name: "Soupe",
       isSoldOut: true,
@@ -69,6 +69,6 @@ describe("menu service", () => {
 
   it("rejects inactive restaurants", async () => {
     repo.findPublicMenuByRestaurantSlug.mockResolvedValue({ isActive: false });
-    await expect(getPublicMenu("demo-bistro", "fr")).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(getPublicMenu("au-gascon", "fr")).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 });

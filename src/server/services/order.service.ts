@@ -112,7 +112,7 @@ export interface OrderServiceDeps {
   findOrderByClientRequestId(tableSessionId: string, clientRequestId: string): Promise<{ orderCode: string; status: OrderStatus } | null>;
   findOrderByCode(orderCode: string): Promise<PublicOrderRecord | null>;
   findOrderById(orderId: string): Promise<OrderRecordForStatus | null>;
-  updateOrderStatus(orderId: string, status: OrderStatus): Promise<unknown>;
+  updateOrderStatus(orderId: string, status: OrderStatus, itemStatus?: OrderItemStatus): Promise<unknown>;
   createOrderStatusLog(input: {
     orderId: string;
     fromStatus?: OrderStatus;
@@ -145,6 +145,19 @@ const allowedTransitions: Record<OrderStatus, OrderStatus[]> = {
   CANCELLED: [],
   REJECTED: []
 };
+
+export function orderItemStatusForOrderStatus(status: OrderStatus): OrderItemStatus | undefined {
+  const itemStatusByOrderStatus: Partial<Record<OrderStatus, OrderItemStatus>> = {
+    SUBMITTED: "PENDING",
+    ACCEPTED: "ACCEPTED",
+    PREPARING: "PREPARING",
+    READY: "READY",
+    SERVED: "SERVED",
+    CANCELLED: "CANCELLED",
+    REJECTED: "CANCELLED"
+  };
+  return itemStatusByOrderStatus[status];
+}
 
 function generateOrderCode(): string {
   const suffix = Math.random().toString(36).slice(2, 8).toUpperCase();
@@ -364,7 +377,7 @@ export async function updateOrderStatus(
   if ((nextStatus === "REJECTED" || nextStatus === "CANCELLED") && !reason) {
     throw new DomainError("VALIDATION_ERROR", "A reason is required for rejected or cancelled orders");
   }
-  const updated = await deps.updateOrderStatus(orderId, nextStatus);
+  const updated = await deps.updateOrderStatus(orderId, nextStatus, orderItemStatusForOrderStatus(nextStatus));
   await deps.createOrderStatusLog({
     orderId,
     fromStatus: order.status,

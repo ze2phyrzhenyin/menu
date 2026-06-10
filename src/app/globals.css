@@ -1618,6 +1618,33 @@ a {
   grid-column: 1 / -1;
 }
 
+.ops-section-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.metric-mini {
+  display: grid;
+  gap: 4px;
+  min-width: 128px;
+  text-align: right;
+}
+
+.metric-mini span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.metric-mini strong {
+  color: var(--text);
+  font-size: 18px;
+}
+
 .ops-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -2496,9 +2523,10 @@ a {
     grid-template-columns: 1fr;
   }
 
-  .ops-header,
-  .ops-toolbar,
-  .ops-split,
+	  .ops-header,
+	  .ops-section-header,
+	  .ops-toolbar,
+	  .ops-split,
   .review-workbench,
   .pilot-review-row,
   .modifier-option-row {
@@ -2506,9 +2534,13 @@ a {
     grid-template-columns: 1fr;
   }
 
-  .review-workbench-metrics {
-    justify-content: flex-start;
-  }
+	  .review-workbench-metrics {
+	    justify-content: flex-start;
+	  }
+
+	  .metric-mini {
+	    text-align: left;
+	  }
 
   .ops-tabs {
     justify-content: flex-start;

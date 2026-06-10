@@ -41,7 +41,7 @@ export async function GET(request: Request) {
     const searchParams = new URL(request.url).searchParams;
     const query = recommendationAuditQuerySchema.parse({
       restaurantId: searchParams.get("restaurantId"),
-      restaurantSlug: searchParams.get("restaurantSlug") ?? "demo-bistro",
+      restaurantSlug: searchParams.get("restaurantSlug") ?? "au-gascon",
       limit: searchParams.get("limit"),
       createdFrom: searchParams.get("createdFrom"),
       createdTo: searchParams.get("createdTo"),
@@ -52,7 +52,7 @@ export async function GET(request: Request) {
     });
     const { actor, restaurantId } = await requireRestaurantActor(request, {
       restaurantId: query.restaurantId,
-      restaurantSlug: query.restaurantSlug ?? "demo-bistro"
+      restaurantSlug: query.restaurantSlug ?? "au-gascon"
     });
     if (!canManageMenu(actor.role)) throw new DomainError("FORBIDDEN", "Actor cannot inspect recommendation requests");
     const requests = await listRecommendationAudit({

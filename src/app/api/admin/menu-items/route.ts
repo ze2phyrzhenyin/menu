@@ -13,7 +13,7 @@ export async function GET(request: Request) {
     const searchParams = new URL(request.url).searchParams;
     const { actor, restaurantId } = await requireRestaurantActor(request, {
       restaurantId: searchParams.get("restaurantId"),
-      restaurantSlug: searchParams.get("restaurantSlug") ?? "demo-bistro"
+      restaurantSlug: searchParams.get("restaurantSlug") ?? "au-gascon"
     });
     if (!canManageMenu(actor.role)) throw new DomainError("FORBIDDEN", "Actor cannot list menu items");
     const items = await listAdminMenuItems({
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     const searchParams = new URL(request.url).searchParams;
     const { actor, restaurantId } = await requireRestaurantActor(request, {
       restaurantId: searchParams.get("restaurantId"),
-      restaurantSlug: searchParams.get("restaurantSlug") ?? "demo-bistro"
+      restaurantSlug: searchParams.get("restaurantSlug") ?? "au-gascon"
     });
     if (!canManageMenu(actor.role)) throw new DomainError("FORBIDDEN", "Actor cannot create menu items");
     const body = menuItemInputSchema.parse(await request.json());

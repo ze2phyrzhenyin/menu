@@ -136,7 +136,7 @@ export async function findOrderById(orderId: string) {
   });
 }
 
-export async function updateOrderStatus(orderId: string, status: OrderStatus) {
+export async function updateOrderStatus(orderId: string, status: OrderStatus, itemStatus?: OrderItemStatus) {
   const timestamp =
     status === "ACCEPTED"
       ? { acceptedAt: new Date() }
@@ -147,9 +147,18 @@ export async function updateOrderStatus(orderId: string, status: OrderStatus) {
           : status === "CANCELLED"
             ? { cancelledAt: new Date() }
             : {};
-  return db.order.update({
-    where: { id: orderId },
-    data: { status, ...timestamp }
+  return db.$transaction(async (transaction) => {
+    const order = await transaction.order.update({
+      where: { id: orderId },
+      data: { status, ...timestamp }
+    });
+    if (itemStatus) {
+      await transaction.orderItem.updateMany({
+        where: { orderId },
+        data: { status: itemStatus }
+      });
+    }
+    return order;
   });
 }
 

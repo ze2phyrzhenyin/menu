@@ -1,6 +1,6 @@
 # Operations Readiness
 
-This checklist is for local rehearsal and staging preparation. It does not deploy, release, push, connect payment, connect POS, or activate external AI.
+This checklist is for local rehearsal and staging preparation. It does not itself deploy, release, push, connect payment, connect POS, or activate external AI. Vercel demo/staging deployments are governed by the explicit target plus `--yes` gates in `AGENTS.md`.
 
 ## Automated Gate
 

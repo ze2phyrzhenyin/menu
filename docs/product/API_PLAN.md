@@ -57,7 +57,7 @@ Request:
 
 ```json
 {
-  "restaurantSlug": "demo-bistro",
+  "restaurantSlug": "au-gascon",
   "tableCode": "T01",
   "sessionToken": "tbl_...",
   "locale": "zh",
@@ -81,7 +81,7 @@ it does not persist the raw free-text input.
 Request:
 
 ```json
-{ "restaurantSlug": "demo-bistro", "tableCode": "T01" }
+{ "restaurantSlug": "au-gascon", "tableCode": "T01" }
 ```
 
 Returns an open session token and table metadata. Closed or inactive restaurant/table records are rejected.
@@ -92,7 +92,7 @@ Request:
 
 ```json
 {
-  "restaurantSlug": "demo-bistro",
+  "restaurantSlug": "au-gascon",
   "tableCode": "T01",
   "sessionToken": "tbl_...",
   "locale": "fr",
@@ -114,8 +114,8 @@ Returns the public order status DTO. It does not expose staff actors, audit logs
 
 All staff APIs require an authenticated `smart_menu_session` cookie. Restaurant-scoped users must match the restaurant being accessed.
 
-- `GET /api/staff/orders?restaurantSlug=demo-bistro&view=staff`
-- `GET /api/staff/orders?restaurantSlug=demo-bistro&view=kitchen`
+- `GET /api/staff/orders?restaurantSlug=au-gascon&view=staff`
+- `GET /api/staff/orders?restaurantSlug=au-gascon&view=kitchen`
 - `PATCH /api/staff/orders/[orderId]/accept`
 - `PATCH /api/staff/orders/[orderId]/reject` with `{ "reason": "..." }`
 - `PATCH /api/staff/orders/[orderId]/status` with `{ "status": "PREPARING" | "READY" | "SERVED" }`

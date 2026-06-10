@@ -12,7 +12,7 @@ Do not create `.env` from menu files. Do not put secrets, payment provider crede
 
 ```json
 {
-  "restaurantSlug": "demo-bistro",
+  "restaurantSlug": "au-gascon",
   "currency": "EUR",
   "categories": [],
   "items": []

@@ -1,7 +1,12 @@
 import { randomUUID } from "node:crypto";
-import type { KitchenTicketStatus, OrderItemStatus, OrderStatus, UserRole } from "@prisma/client";
+import type { UserRole } from "@prisma/client";
 import { db } from "@/lib/db";
 import { createOrder, updateOrderStatus } from "@/server/services/order.service";
+import {
+  AU_GASCON_DEMO_TABLES,
+  AU_GASCON_ORDER_SCENARIOS,
+  type AuGasconTableCode
+} from "./au-gascon-test-data-fixtures";
 
 const MARKER = "[Au Gascon local test data]";
 const now = new Date();
@@ -10,9 +15,6 @@ const minutesAgo = (minutes: number) => new Date(now.getTime() - minutes * 60_00
 const minutesFromNow = (minutes: number) => new Date(now.getTime() + minutes * 60_000);
 
 type Actor = { id: string; role: UserRole };
-type TableCode = "T01" | "T02" | "TER01";
-type Locale = "fr" | "en" | "zh";
-
 type SessionDTO = {
   id: string;
   tableId: string;
@@ -21,23 +23,7 @@ type SessionDTO = {
   sessionToken: string;
 };
 
-type Scenario = {
-  label: string;
-  tableCode: TableCode;
-  locale: Locale;
-  itemIndexes: number[];
-  quantities: number[];
-  transitions: OrderStatus[];
-  finalItemStatus: OrderItemStatus;
-  ticketStatus: KitchenTicketStatus;
-  submittedAgeMinutes: number;
-  acceptedAgeMinutes?: number;
-  updatedAgeMinutes: number;
-  note: string;
-  itemNote?: string;
-};
-
-async function createOrRestoreSession(restaurantId: string, tableCode: TableCode): Promise<SessionDTO> {
+async function createOrRestoreSession(restaurantId: string, tableCode: AuGasconTableCode): Promise<SessionDTO> {
   const existing = await db.tableSession.findFirst({
     where: {
       restaurantId,
@@ -100,103 +86,35 @@ async function main() {
   const waiterActor: Actor | undefined = waiter ? { id: waiter.id, role: waiter.role } : undefined;
   const kitchenActor: Actor | undefined = kitchen ? { id: kitchen.id, role: kitchen.role } : waiterActor;
 
-  const sessions = {
-    T01: await createOrRestoreSession(restaurant.id, "T01"),
-    T02: await createOrRestoreSession(restaurant.id, "T02"),
-    TER01: await createOrRestoreSession(restaurant.id, "TER01")
-  };
+  const sessionEntries = await Promise.all(AU_GASCON_DEMO_TABLES.map((table) => createOrRestoreSession(restaurant.id, table.code)));
+  const sessions = Object.fromEntries(sessionEntries.map((session) => [session.tableCode, session])) as Record<AuGasconTableCode, SessionDTO>;
 
   await Promise.all([
     db.tableSession.update({ where: { id: sessions.T01.id }, data: { status: "OPEN", openedAt: minutesAgo(135), expiresAt: minutesFromNow(360) } }),
     db.tableSession.update({ where: { id: sessions.T02.id }, data: { status: "OPEN", openedAt: minutesAgo(55), expiresAt: minutesFromNow(360) } }),
-    db.tableSession.update({ where: { id: sessions.TER01.id }, data: { status: "OPEN", openedAt: minutesAgo(42), expiresAt: minutesFromNow(360) } })
+    db.tableSession.update({ where: { id: sessions.T03.id }, data: { status: "OPEN", openedAt: minutesAgo(75), expiresAt: minutesFromNow(360) } }),
+    db.tableSession.update({ where: { id: sessions.T04.id }, data: { status: "OPEN", openedAt: minutesAgo(44), expiresAt: minutesFromNow(360) } }),
+    db.tableSession.update({ where: { id: sessions.T05.id }, data: { status: "OPEN", openedAt: minutesAgo(96), expiresAt: minutesFromNow(360) } }),
+    db.tableSession.update({ where: { id: sessions.BAR01.id }, data: { status: "OPEN", openedAt: minutesAgo(64), expiresAt: minutesFromNow(360) } }),
+    db.tableSession.update({ where: { id: sessions.TER01.id }, data: { status: "OPEN", openedAt: minutesAgo(42), expiresAt: minutesFromNow(360) } }),
+    db.tableSession.update({ where: { id: sessions.TER02.id }, data: { status: "OPEN", openedAt: minutesAgo(88), expiresAt: minutesFromNow(360) } }),
+    db.tableSession.update({ where: { id: sessions.VIP01.id }, data: { status: "OPEN", openedAt: minutesAgo(128), expiresAt: minutesFromNow(360) } })
   ]);
 
   const items = await db.menuItem.findMany({
     where: { restaurantId: restaurant.id, isActive: true, isSoldOut: false, modifiers: { none: {} } },
     include: { translations: true },
     orderBy: [{ isRecommended: "desc" }, { sortOrder: "asc" }],
-    take: 16
+    take: 32
   });
-  if (items.length < 8) throw new Error(`Need at least 8 active Au Gascon menu items without required modifiers; found ${items.length}.`);
-
-  const scenarios: Scenario[] = [
-    {
-      label: "A1待接单",
-      tableCode: "T01",
-      locale: "fr",
-      itemIndexes: [0, 2],
-      quantities: [1, 1],
-      transitions: [],
-      finalItemStatus: "PENDING",
-      ticketStatus: "OPEN",
-      submittedAgeMinutes: 16,
-      updatedAgeMinutes: 16,
-      note: "Client demande une carafe d'eau. Priorite test: attente acceptation.",
-      itemNote: "Servir sauce a part."
-    },
-    {
-      label: "B2已接单待厨房",
-      tableCode: "T02",
-      locale: "en",
-      itemIndexes: [4, 10],
-      quantities: [2, 1],
-      transitions: ["ACCEPTED"],
-      finalItemStatus: "ACCEPTED",
-      ticketStatus: "OPEN",
-      submittedAgeMinutes: 18,
-      acceptedAgeMinutes: 12,
-      updatedAgeMinutes: 12,
-      note: "Accepted by waiter; kitchen has not started yet."
-    },
-    {
-      label: "C3制作中",
-      tableCode: "TER01",
-      locale: "zh",
-      itemIndexes: [5, 11],
-      quantities: [1, 2],
-      transitions: ["ACCEPTED", "PREPARING"],
-      finalItemStatus: "PREPARING",
-      ticketStatus: "IN_PROGRESS",
-      submittedAgeMinutes: 39,
-      acceptedAgeMinutes: 35,
-      updatedAgeMinutes: 30,
-      note: "露台客人，测试厨房制作超时提醒。",
-      itemNote: "甜点稍后出。"
-    },
-    {
-      label: "D4待上菜",
-      tableCode: "T01",
-      locale: "fr",
-      itemIndexes: [6, 3],
-      quantities: [1, 1],
-      transitions: ["ACCEPTED", "PREPARING", "READY"],
-      finalItemStatus: "READY",
-      ticketStatus: "READY",
-      submittedAgeMinutes: 31,
-      acceptedAgeMinutes: 27,
-      updatedAgeMinutes: 18,
-      note: "Commande prete, test service salle."
-    },
-    {
-      label: "E5已上菜历史",
-      tableCode: "T02",
-      locale: "en",
-      itemIndexes: [8, 1],
-      quantities: [1, 1],
-      transitions: ["ACCEPTED", "PREPARING", "READY", "SERVED"],
-      finalItemStatus: "SERVED",
-      ticketStatus: "CLOSED",
-      submittedAgeMinutes: 68,
-      acceptedAgeMinutes: 62,
-      updatedAgeMinutes: 8,
-      note: "Served test order for history and totals."
-    }
-  ];
+  const requiredItemCount = Math.max(...AU_GASCON_ORDER_SCENARIOS.flatMap((scenario) => scenario.itemIndexes)) + 1;
+  if (items.length < requiredItemCount) {
+    throw new Error(`Need at least ${requiredItemCount} active Au Gascon menu items without required modifiers; found ${items.length}.`);
+  }
 
   const created: Array<{ code: string; status: string; table: string; totalCents: number }> = [];
 
-  for (const [index, scenario] of scenarios.entries()) {
+  for (const [index, scenario] of AU_GASCON_ORDER_SCENARIOS.entries()) {
     const session = sessions[scenario.tableCode];
     const result = await createOrder({
       restaurantSlug: "au-gascon",
@@ -220,7 +138,7 @@ async function main() {
 
     for (const nextStatus of scenario.transitions) {
       const actor = nextStatus === "PREPARING" || nextStatus === "READY" ? kitchenActor : waiterActor;
-      await updateOrderStatus(order.id, nextStatus, actor);
+      await updateOrderStatus(order.id, nextStatus, actor, scenario.reason);
     }
 
     const finalOrder = await db.order.update({
@@ -230,7 +148,9 @@ async function main() {
         createdAt: minutesAgo(scenario.submittedAgeMinutes),
         updatedAt: minutesAgo(scenario.updatedAgeMinutes),
         acceptedAt: scenario.acceptedAgeMinutes === undefined ? undefined : minutesAgo(scenario.acceptedAgeMinutes),
-        servedAt: scenario.transitions.includes("SERVED") ? minutesAgo(scenario.updatedAgeMinutes) : undefined
+        servedAt: scenario.transitions.includes("SERVED") ? minutesAgo(scenario.updatedAgeMinutes) : undefined,
+        rejectedAt: scenario.transitions.includes("REJECTED") ? minutesAgo(scenario.updatedAgeMinutes) : undefined,
+        cancelledAt: scenario.transitions.includes("CANCELLED") ? minutesAgo(scenario.updatedAgeMinutes) : undefined
       },
       include: { table: true }
     });
@@ -239,6 +159,11 @@ async function main() {
 
     created.push({ code: finalOrder.orderCode, status: finalOrder.status, table: finalOrder.table.code, totalCents: finalOrder.grandTotalCents });
   }
+
+  await Promise.all([
+    db.tableSession.update({ where: { id: sessions.T05.id }, data: { status: "CLOSED", closedAt: minutesAgo(5), expiresAt: minutesFromNow(60) } }),
+    db.tableSession.update({ where: { id: sessions.BAR01.id }, data: { status: "EXPIRED", expiresAt: minutesAgo(10) } })
+  ]);
 
   const summary = await db.order.groupBy({
     by: ["status"],

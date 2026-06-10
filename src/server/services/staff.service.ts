@@ -1,4 +1,5 @@
 import type { OrderStatus } from "@prisma/client";
+import { ORDER_STATUSES } from "@/lib/constants";
 import { db } from "@/lib/db";
 import type { Actor } from "@/lib/permissions";
 import { canAcceptOrders, canRejectOrders, canToggleSoldOut } from "@/lib/permissions";
@@ -13,6 +14,20 @@ const READY_SERVE_WARN_MINUTES = 15;
 const KITCHEN_START_WARN_MINUTES = 8;
 const KITCHEN_PREPARE_WARN_MINUTES = 25;
 const TABLE_SESSION_WARN_MINUTES = 120;
+const orderStatusValues = new Set<string>(ORDER_STATUSES);
+
+function parseStaffOrderStatuses(input?: string | null): OrderStatus[] | undefined {
+  const statuses = input
+    ?.split(",")
+    .map((status) => status.trim())
+    .filter(Boolean);
+  if (!statuses || statuses.length === 0) return undefined;
+  const invalid = statuses.filter((status) => !orderStatusValues.has(status));
+  if (invalid.length > 0) {
+    throw new DomainError("VALIDATION_ERROR", "Invalid order status filter", { invalid });
+  }
+  return statuses as OrderStatus[];
+}
 
 export function minutesSince(value: Date | string | null | undefined, now = new Date()) {
   if (!value) return null;
@@ -70,10 +85,7 @@ export async function listStaffOrders(input: {
   view?: "staff" | "kitchen" | null;
 }) {
   const restaurantId = await resolveRestaurantId(input);
-  const requestedStatuses = input.status
-    ?.split(",")
-    .map((status) => status.trim())
-    .filter(Boolean) as OrderStatus[] | undefined;
+  const requestedStatuses = parseStaffOrderStatuses(input.status);
   const statuses =
     requestedStatuses && requestedStatuses.length > 0
       ? requestedStatuses

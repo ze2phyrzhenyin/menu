@@ -153,8 +153,8 @@ function prepareAuGasconFixture(databaseUrl: string) {
 async function seedScenario() {
   const restaurant = await prisma.restaurant.create({
     data: {
-      slug: "demo-bistro",
-      name: "Demo Bistro",
+      slug: "au-gascon",
+      name: "Au Gascon",
       supportedLocales: ["fr", "en", "zh"]
     }
   });
@@ -287,8 +287,8 @@ async function seedScenario() {
     data: {
       restaurantId: restaurant.id,
       tableId: table.id,
-      code: "demo-bistro-T01",
-      url: "/fr/r/demo-bistro/t/T01"
+      code: "au-gascon-T01",
+      url: "/fr/r/au-gascon/t/T01"
     }
   });
   const tableSession = await prisma.tableSession.create({
@@ -753,7 +753,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     });
 
     const response = await modules.listRecommendationRequestsRoute(
-      new Request("http://smart-menu.test/api/admin/recommendation-requests?restaurantSlug=demo-bistro", {
+      new Request("http://smart-menu.test/api/admin/recommendation-requests?restaurantSlug=au-gascon", {
         headers: { cookie }
       })
     );
@@ -856,7 +856,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     });
 
     const params = new URLSearchParams({
-      restaurantSlug: "demo-bistro",
+      restaurantSlug: "au-gascon",
       createdFrom: new Date(now - 24 * 60 * 60 * 1000).toISOString(),
       createdTo: new Date(now + 60 * 1000).toISOString(),
       tableCode: "t02",
@@ -882,7 +882,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     });
 
     const invalidResponse = await modules.listRecommendationRequestsRoute(
-      new Request("http://smart-menu.test/api/admin/recommendation-requests?restaurantSlug=demo-bistro&locale=de", {
+      new Request("http://smart-menu.test/api/admin/recommendation-requests?restaurantSlug=au-gascon&locale=de", {
         headers: { cookie }
       })
     );
@@ -902,7 +902,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     });
 
     const auditResponse = await modules.listRecommendationRequestsRoute(
-      new Request("http://smart-menu.test/api/admin/recommendation-requests?restaurantSlug=demo-bistro", {
+      new Request("http://smart-menu.test/api/admin/recommendation-requests?restaurantSlug=au-gascon", {
         headers: { cookie }
       })
     );
@@ -946,7 +946,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     });
 
     const filteredResponse = await modules.listRecommendationRequestsRoute(
-      new Request("http://smart-menu.test/api/admin/recommendation-requests?restaurantSlug=demo-bistro&feedbackReason=missed_restriction", {
+      new Request("http://smart-menu.test/api/admin/recommendation-requests?restaurantSlug=au-gascon&feedbackReason=missed_restriction", {
         headers: { cookie }
       })
     );
@@ -961,7 +961,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     });
 
     const emptyReasonResponse = await modules.listRecommendationRequestsRoute(
-      new Request("http://smart-menu.test/api/admin/recommendation-requests?restaurantSlug=demo-bistro&feedbackReason=too_spicy", {
+      new Request("http://smart-menu.test/api/admin/recommendation-requests?restaurantSlug=au-gascon&feedbackReason=too_spicy", {
         headers: { cookie }
       })
     );
@@ -1004,7 +1004,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
       text: "Two people, budget 50 euro, not too spicy."
     });
     const auditResponse = await modules.listRecommendationRequestsRoute(
-      new Request("http://smart-menu.test/api/admin/recommendation-requests?restaurantSlug=demo-bistro", {
+      new Request("http://smart-menu.test/api/admin/recommendation-requests?restaurantSlug=au-gascon", {
         headers: { cookie }
       })
     );
@@ -1033,7 +1033,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     });
 
     const summaryResponse = await modules.getRecommendationFeedbackSummaryRoute(
-      new Request("http://smart-menu.test/api/admin/recommendation-feedback-summary?restaurantSlug=demo-bistro", {
+      new Request("http://smart-menu.test/api/admin/recommendation-feedback-summary?restaurantSlug=au-gascon", {
         headers: { cookie }
       })
     );
@@ -1104,7 +1104,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
       text: "Two people, budget 45 euro, signature dishes."
     });
     const auditResponse = await modules.listRecommendationRequestsRoute(
-      new Request("http://smart-menu.test/api/admin/recommendation-requests?restaurantSlug=demo-bistro", {
+      new Request("http://smart-menu.test/api/admin/recommendation-requests?restaurantSlug=au-gascon", {
         headers: { cookie }
       })
     );
@@ -1176,7 +1176,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     const { cookie } = await loginWithCookie("owner@example.invalid");
 
     const initialResponse = await modules.getRecommendationReadinessRoute(
-      new Request("http://smart-menu.test/api/admin/recommendation-readiness?restaurantSlug=demo-bistro", { headers: { cookie } })
+      new Request("http://smart-menu.test/api/admin/recommendation-readiness?restaurantSlug=au-gascon", { headers: { cookie } })
     );
     expect(initialResponse.status).toBe(200);
     const initialPayload = (await initialResponse.json()) as {
@@ -1195,7 +1195,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     ]);
 
     const completeResponse = await modules.completeRecommendationReadinessRoute(
-      new Request("http://smart-menu.test/api/admin/recommendation-readiness?restaurantSlug=demo-bistro", {
+      new Request("http://smart-menu.test/api/admin/recommendation-readiness?restaurantSlug=au-gascon", {
         method: "POST",
         headers: { cookie },
         body: JSON.stringify({})
@@ -1231,7 +1231,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     const seeded = await seedScenario();
     const { cookie } = await loginWithCookie("owner@example.invalid");
     await modules.completeRecommendationReadinessRoute(
-      new Request("http://smart-menu.test/api/admin/recommendation-readiness?restaurantSlug=demo-bistro", {
+      new Request("http://smart-menu.test/api/admin/recommendation-readiness?restaurantSlug=au-gascon", {
         method: "POST",
         headers: { cookie },
         body: JSON.stringify({})
@@ -1267,7 +1267,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     });
 
     const candidatesResponse = await modules.getRecommendationTaggingRoute(
-      new Request("http://smart-menu.test/api/admin/recommendation-tagging?restaurantSlug=demo-bistro&termKey=avoid-garlic", {
+      new Request("http://smart-menu.test/api/admin/recommendation-tagging?restaurantSlug=au-gascon&termKey=avoid-garlic", {
         headers: { cookie }
       })
     );
@@ -1286,7 +1286,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     expect(candidate?.missingCodes).toEqual(["garlic"]);
 
     const applyResponse = await modules.applyRecommendationTaggingRoute(
-      new Request("http://smart-menu.test/api/admin/recommendation-tagging?restaurantSlug=demo-bistro", {
+      new Request("http://smart-menu.test/api/admin/recommendation-tagging?restaurantSlug=au-gascon", {
         method: "POST",
         headers: { cookie },
         body: JSON.stringify({ termKey: "avoid-garlic", menuItemIds: [garlicItem.id] })
@@ -1316,7 +1316,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     });
 
     const gateResponse = await modules.getPublishGate(
-      new Request("http://smart-menu.test/api/admin/menu-review/publish-gate?restaurantSlug=demo-bistro", { headers: { cookie } })
+      new Request("http://smart-menu.test/api/admin/menu-review/publish-gate?restaurantSlug=au-gascon", { headers: { cookie } })
     );
     expect(gateResponse.status).toBe(200);
     const gatePayload = (await gateResponse.json()) as {
@@ -1796,7 +1796,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     await expect(modules.getAuthActor(new Request("http://smart-menu.test/api/auth/me", { headers: { cookie } }))).resolves.toBeNull();
 
     const adminResponse = await modules.listAdminUsers(
-      new Request("http://smart-menu.test/api/admin/users?restaurantSlug=demo-bistro", { headers: { cookie } })
+      new Request("http://smart-menu.test/api/admin/users?restaurantSlug=au-gascon", { headers: { cookie } })
     );
     expect(adminResponse.status).toBe(401);
   });
@@ -1903,7 +1903,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     expect(menuItem.images[0]?.url).toBe("https://example.invalid/menu/poulet.jpg");
 
     const auditResponse = await modules.listAuditLogs(
-      new Request("http://smart-menu.test/api/admin/audit-logs?restaurantSlug=demo-bistro", { headers: { cookie } })
+      new Request("http://smart-menu.test/api/admin/audit-logs?restaurantSlug=au-gascon", { headers: { cookie } })
     );
     expect(auditResponse.status).toBe(200);
     const auditPayload = (await auditResponse.json()) as { data: { logs: Array<{ action: string; metadata: unknown }> } };
@@ -1984,7 +1984,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     expect(JSON.stringify(auditLog.metadata)).not.toContain("integration-password");
 
     const jsonExportResponse = await modules.exportComplianceReview(
-      new Request("http://smart-menu.test/api/admin/menu-review/export?restaurantSlug=demo-bistro&filter=confirmed", {
+      new Request("http://smart-menu.test/api/admin/menu-review/export?restaurantSlug=au-gascon&filter=confirmed", {
         headers: { cookie }
       })
     );
@@ -2010,7 +2010,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     expect(jsonExport.data.rows).toHaveLength(1);
 
     const csvExportResponse = await modules.exportComplianceReview(
-      new Request("http://smart-menu.test/api/admin/menu-review/export?restaurantSlug=demo-bistro&format=csv&filter=confirmed", {
+      new Request("http://smart-menu.test/api/admin/menu-review/export?restaurantSlug=au-gascon&format=csv&filter=confirmed", {
         headers: { cookie }
       })
     );
@@ -2022,7 +2022,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     expect(csvExport).toContain("Confirmed by Owner");
 
     const htmlExportResponse = await modules.exportComplianceReview(
-      new Request("http://smart-menu.test/api/admin/menu-review/export?restaurantSlug=demo-bistro&format=html&filter=needs-attention", {
+      new Request("http://smart-menu.test/api/admin/menu-review/export?restaurantSlug=au-gascon&format=html&filter=needs-attention", {
         headers: { cookie }
       })
     );
@@ -2051,7 +2051,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     });
 
     const response = await modules.batchConfirmComplianceReview(
-      new Request("http://smart-menu.test/api/admin/menu-review/batch-confirm?restaurantSlug=demo-bistro", {
+      new Request("http://smart-menu.test/api/admin/menu-review/batch-confirm?restaurantSlug=au-gascon", {
         method: "POST",
         headers: { cookie },
         body: JSON.stringify({ notes: "Batch reviewed during integration test." })
@@ -2204,7 +2204,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     });
 
     const gateResponse = await modules.getPublishGate(
-      new Request("http://smart-menu.test/api/admin/menu-review/publish-gate?restaurantSlug=demo-bistro", {
+      new Request("http://smart-menu.test/api/admin/menu-review/publish-gate?restaurantSlug=au-gascon", {
         headers: { cookie }
       })
     );
@@ -2222,7 +2222,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     expect(gate.data.issues).toEqual(expect.arrayContaining([expect.objectContaining({ code: "modifier_required_options_unavailable" })]));
 
     const gateCsvResponse = await modules.getPublishGate(
-      new Request("http://smart-menu.test/api/admin/menu-review/publish-gate?restaurantSlug=demo-bistro&format=csv", {
+      new Request("http://smart-menu.test/api/admin/menu-review/publish-gate?restaurantSlug=au-gascon&format=csv", {
         headers: { cookie }
       })
     );
@@ -2234,7 +2234,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     expect(gateCsv).toContain("modifier_required_options_unavailable");
 
     const gateHtmlResponse = await modules.getPublishGate(
-      new Request("http://smart-menu.test/api/admin/menu-review/publish-gate?restaurantSlug=demo-bistro&format=html", {
+      new Request("http://smart-menu.test/api/admin/menu-review/publish-gate?restaurantSlug=au-gascon&format=html", {
         headers: { cookie }
       })
     );
@@ -2249,8 +2249,8 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     process.env.SMART_MENU_ENFORCE_MENU_REVIEW = "true";
     try {
       const publicMenuResponse = await modules.getPublicMenuRoute(
-        new Request("http://smart-menu.test/api/public/restaurants/demo-bistro/menu?locale=fr"),
-        { params: { slug: "demo-bistro" } }
+        new Request("http://smart-menu.test/api/public/restaurants/au-gascon/menu?locale=fr"),
+        { params: { slug: "au-gascon" } }
       );
       expect(publicMenuResponse.status).toBe(409);
       const payload = (await publicMenuResponse.json()) as { error: { code: string; details?: { issueCount?: number } } };
@@ -2270,7 +2270,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     const { cookie } = await loginWithCookie("owner@example.invalid");
 
     const response = await modules.createMenuPublicationRoute(
-      new Request("http://smart-menu.test/api/admin/menu-review/publications?restaurantSlug=demo-bistro", {
+      new Request("http://smart-menu.test/api/admin/menu-review/publications?restaurantSlug=au-gascon", {
         method: "POST",
         headers: { cookie },
         body: JSON.stringify({ notes: "Trying to lock before restaurant sign-off." })
@@ -2318,7 +2318,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     });
 
     const gateResponse = await modules.getPublishGate(
-      new Request("http://smart-menu.test/api/admin/menu-review/publish-gate?restaurantSlug=demo-bistro", {
+      new Request("http://smart-menu.test/api/admin/menu-review/publish-gate?restaurantSlug=au-gascon", {
         headers: { cookie }
       })
     );
@@ -2328,7 +2328,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     expect(gate.data.issues).toHaveLength(0);
 
     const createResponse = await modules.createMenuPublicationRoute(
-      new Request("http://smart-menu.test/api/admin/menu-review/publications?restaurantSlug=demo-bistro", {
+      new Request("http://smart-menu.test/api/admin/menu-review/publications?restaurantSlug=au-gascon", {
         method: "POST",
         headers: { cookie },
         body: JSON.stringify({ notes: "Owner, kitchen, and accounting confirmed the first guest menu version." })
@@ -2360,7 +2360,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     expect(created.data.publication.snapshot.categories[0]?.items.length).toBeGreaterThan(0);
 
     const listResponse = await modules.listMenuPublicationsRoute(
-      new Request("http://smart-menu.test/api/admin/menu-review/publications?restaurantSlug=demo-bistro", {
+      new Request("http://smart-menu.test/api/admin/menu-review/publications?restaurantSlug=au-gascon", {
         headers: { cookie }
       })
     );
@@ -2404,7 +2404,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
 
     const detailResponse = await modules.getMenuPublicationRoute(
       new Request(
-        `http://smart-menu.test/api/admin/menu-review/publications/${created.data.publication.id}?restaurantSlug=demo-bistro&format=snapshot-json`,
+        `http://smart-menu.test/api/admin/menu-review/publications/${created.data.publication.id}?restaurantSlug=au-gascon&format=snapshot-json`,
         {
           headers: { cookie }
         }
@@ -2428,7 +2428,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
 
     const evidenceResponse = await modules.getMenuPublicationRoute(
       new Request(
-        `http://smart-menu.test/api/admin/menu-review/publications/${created.data.publication.id}?restaurantSlug=demo-bistro&format=evidence-html`,
+        `http://smart-menu.test/api/admin/menu-review/publications/${created.data.publication.id}?restaurantSlug=au-gascon&format=evidence-html`,
         {
           headers: { cookie }
         }
@@ -2444,7 +2444,7 @@ describeIfDatabase("PostgreSQL MVP integration", () => {
     expect(evidenceHtml).toContain("Owner / manager");
 
     const duplicateResponse = await modules.createMenuPublicationRoute(
-      new Request("http://smart-menu.test/api/admin/menu-review/publications?restaurantSlug=demo-bistro", {
+      new Request("http://smart-menu.test/api/admin/menu-review/publications?restaurantSlug=au-gascon", {
         method: "POST",
         headers: { cookie },
         body: JSON.stringify({})

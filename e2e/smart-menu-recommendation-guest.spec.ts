@@ -75,14 +75,14 @@ async function loginByApi(page: import("@playwright/test").Page, email: string) 
 }
 
 async function createGarlicSignatureFixture(page: import("@playwright/test").Page) {
-  const bootstrapResponse = await page.request.get("/api/admin/bootstrap?restaurantSlug=demo-bistro");
+  const bootstrapResponse = await page.request.get("/api/admin/bootstrap?restaurantSlug=au-gascon");
   expect(bootstrapResponse.ok()).toBe(true);
   const bootstrap = (await bootstrapResponse.json()) as {
     data: { categories: Array<{ id: string }>; taxRates: Array<{ id: string }> };
   };
   const suffix = Date.now().toString(36);
   const nameZh = `蒜香招牌蔬菜 ${suffix}`;
-  const createResponse = await page.request.post("/api/admin/menu-items?restaurantSlug=demo-bistro", {
+  const createResponse = await page.request.post("/api/admin/menu-items?restaurantSlug=au-gascon", {
     data: {
       categoryId: bootstrap.data.categories[0].id,
       taxRateId: bootstrap.data.taxRates[0].id,
@@ -111,14 +111,14 @@ async function createGarlicSignatureFixture(page: import("@playwright/test").Pag
 }
 
 async function createCheapSignatureFixture(page: import("@playwright/test").Page) {
-  const bootstrapResponse = await page.request.get("/api/admin/bootstrap?restaurantSlug=demo-bistro");
+  const bootstrapResponse = await page.request.get("/api/admin/bootstrap?restaurantSlug=au-gascon");
   expect(bootstrapResponse.ok()).toBe(true);
   const bootstrap = (await bootstrapResponse.json()) as {
     data: { categories: Array<{ id: string }>; taxRates: Array<{ id: string }> };
   };
   const suffix = Date.now().toString(36);
   const nameZh = `临时招牌小食 ${suffix}`;
-  const createResponse = await page.request.post("/api/admin/menu-items?restaurantSlug=demo-bistro", {
+  const createResponse = await page.request.post("/api/admin/menu-items?restaurantSlug=au-gascon", {
     data: {
       categoryId: bootstrap.data.categories[0].id,
       taxRateId: bootstrap.data.taxRates[0].id,
@@ -147,7 +147,7 @@ async function createCheapSignatureFixture(page: import("@playwright/test").Page
 }
 
 async function confirmAllActiveMenuReviews(page: import("@playwright/test").Page) {
-  const menuItemsResponse = await page.request.get("/api/admin/menu-items?restaurantSlug=demo-bistro");
+  const menuItemsResponse = await page.request.get("/api/admin/menu-items?restaurantSlug=au-gascon");
   expect(menuItemsResponse.ok()).toBe(true);
   const menuItemsPayload = (await menuItemsResponse.json()) as { data: { items: Array<{ id: string; isActive: boolean }> } };
   for (const item of menuItemsPayload.data.items.filter((candidate) => candidate.isActive)) {
@@ -164,12 +164,12 @@ async function confirmAllActiveMenuReviews(page: import("@playwright/test").Page
 }
 
 async function completeGarlicReadinessAndTagItem(page: import("@playwright/test").Page, menuItemId: string) {
-  const readinessResponse = await page.request.post("/api/admin/recommendation-readiness?restaurantSlug=demo-bistro", {
+  const readinessResponse = await page.request.post("/api/admin/recommendation-readiness?restaurantSlug=au-gascon", {
     data: { termKeys: ["avoid-garlic"] }
   });
   expect(readinessResponse.ok()).toBe(true);
 
-  const taggingResponse = await page.request.post("/api/admin/recommendation-tagging?restaurantSlug=demo-bistro", {
+  const taggingResponse = await page.request.post("/api/admin/recommendation-tagging?restaurantSlug=au-gascon", {
     data: { termKey: "avoid-garlic", menuItemIds: [menuItemId] }
   });
   expect(taggingResponse.ok()).toBe(true);
@@ -180,7 +180,7 @@ function flattenPublicMenu(payload: PublicMenuPayload) {
 }
 
 async function listPublicMenuItems(page: import("@playwright/test").Page, locale = "zh") {
-  const response = await page.request.get(`/api/public/restaurants/demo-bistro/menu?locale=${locale}`);
+  const response = await page.request.get(`/api/public/restaurants/au-gascon/menu?locale=${locale}`);
   expect(response.ok()).toBe(true);
   const payload = (await response.json()) as PublicMenuPayload;
   return payload.data.categories.flatMap((category) => category.items);
@@ -196,18 +196,18 @@ async function setMenuItemSoldOut(page: import("@playwright/test").Page, menuIte
 test.describe.serial("smart menu guest recommendation flow", () => {
   test("honors admin-tagged restrictions and adds a real recommended plan to the cart", async ({ page }) => {
     test.setTimeout(90_000);
-    await loginByApi(page, "owner@example.invalid");
+    await loginByApi(page, "au-owner@example.invalid");
     const garlicItem = await createGarlicSignatureFixture(page);
     await completeGarlicReadinessAndTagItem(page, garlicItem.id);
     await confirmAllActiveMenuReviews(page);
 
-    const menuResponse = await page.request.get("/api/public/restaurants/demo-bistro/menu?locale=zh");
+    const menuResponse = await page.request.get("/api/public/restaurants/au-gascon/menu?locale=zh");
     expect(menuResponse.ok()).toBe(true);
     const publicMenu = flattenPublicMenu((await menuResponse.json()) as PublicMenuPayload);
     expect(publicMenu.get(garlicItem.id)?.dietaryTags.map((tag) => tag.code)).toContain("garlic");
 
-    await page.goto("/zh/r/demo-bistro/t/T01", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: /Demo Bistro/i })).toBeVisible();
+    await page.goto("/zh/r/au-gascon/t/T01", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { name: /Au Gascon/i })).toBeVisible();
     await page.getByRole("button", { name: "AI帮我点" }).click();
 
     const assistant = page.locator(".assistant-panel");
@@ -269,8 +269,8 @@ test.describe.serial("smart menu guest recommendation flow", () => {
   });
 
   test("shows a stable no-plan warning when the budget is too low", async ({ page }) => {
-    await page.goto("/zh/r/demo-bistro/t/T01", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: /Demo Bistro/i })).toBeVisible();
+    await page.goto("/zh/r/au-gascon/t/T01", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { name: /Au Gascon/i })).toBeVisible();
     await page.getByRole("button", { name: "AI帮我点" }).click();
 
     const assistant = page.locator(".assistant-panel");
@@ -291,14 +291,14 @@ test.describe.serial("smart menu guest recommendation flow", () => {
   });
 
   test("shows a stable no-plan warning when restrictions exclude every eligible dish", async ({ page }) => {
-    await loginByApi(page, "owner@example.invalid");
+    await loginByApi(page, "au-owner@example.invalid");
     const sparklingWater = (await listPublicMenuItems(page)).find((item) => item.name === "气泡水");
     expect(sparklingWater?.id).toBeTruthy();
     await setMenuItemSoldOut(page, sparklingWater!.id, true);
 
     try {
-      await page.goto("/zh/r/demo-bistro/t/T01", { waitUntil: "domcontentloaded" });
-      await expect(page.getByRole("heading", { name: /Demo Bistro/i })).toBeVisible();
+      await page.goto("/zh/r/au-gascon/t/T01", { waitUntil: "domcontentloaded" });
+      await expect(page.getByRole("heading", { name: /Au Gascon/i })).toBeVisible();
       await page.getByRole("button", { name: "AI帮我点" }).click();
 
       const assistant = page.locator(".assistant-panel");
@@ -328,12 +328,12 @@ test.describe.serial("smart menu guest recommendation flow", () => {
 
   test("does not add a stale recommendation when a dish becomes sold out before cart insertion", async ({ page }) => {
     test.setTimeout(90_000);
-    await loginByApi(page, "owner@example.invalid");
+    await loginByApi(page, "au-owner@example.invalid");
     const temporaryItem = await createCheapSignatureFixture(page);
     await confirmAllActiveMenuReviews(page);
 
-    await page.goto("/zh/r/demo-bistro/t/T01", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: /Demo Bistro/i })).toBeVisible();
+    await page.goto("/zh/r/au-gascon/t/T01", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { name: /Au Gascon/i })).toBeVisible();
     await page.getByRole("button", { name: "AI帮我点" }).click();
 
     const assistant = page.locator(".assistant-panel");
@@ -354,7 +354,7 @@ test.describe.serial("smart menu guest recommendation flow", () => {
     await setMenuItemSoldOut(page, temporaryItem.id, true);
     try {
       const updatedResponse = await page.request.post("/api/public/recommendations", {
-        data: { restaurantSlug: "demo-bistro", tableCode: "T01", locale: "zh", text: requestText }
+        data: { restaurantSlug: "au-gascon", tableCode: "T01", locale: "zh", text: requestText }
       });
       expect(updatedResponse.ok()).toBe(true);
       const updatedRecommendation = (await updatedResponse.json()) as RecommendationPayload;

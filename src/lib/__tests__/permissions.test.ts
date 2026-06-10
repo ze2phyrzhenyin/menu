@@ -34,6 +34,7 @@ describe("permissions", () => {
 
   it("allows kitchen to update kitchen status", () => {
     expect(canUpdateKitchenStatus("KITCHEN")).toBe(true);
+    expect(canUpdateKitchenStatus("WAITER")).toBe(false);
   });
 
   it("does not allow kitchen to manage menu", () => {

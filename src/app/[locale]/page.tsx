@@ -31,23 +31,16 @@ export default function LocaleHomePage({ params }: { params: { locale: string } 
           </a>
         </article>
         <article className="ops-card">
-          <h2>Demo Bistro guest</h2>
-          <p className="muted">Small seeded menu used by the core smoke flow.</p>
-          <a className="secondary-button" href={`/${locale}/r/demo-bistro/t/T01`}>
-            Guest menu
-          </a>
-        </article>
-        <article className="ops-card">
           <h2>Operations login</h2>
           <p className="muted">Demo password: demo-password-replace-before-use.</p>
           <div className="inline-actions ops-actions">
-            <a className="secondary-button" href={`/${locale}/admin/login`}>
+            <a className="secondary-button" href={`/${locale}/admin/login?restaurantSlug=au-gascon`}>
               Admin
             </a>
-            <a className="secondary-button" href={`/${locale}/staff/login`}>
+            <a className="secondary-button" href={`/${locale}/staff/login?restaurantSlug=au-gascon`}>
               Staff
             </a>
-            <a className="secondary-button" href={`/${locale}/kitchen/login`}>
+            <a className="secondary-button" href={`/${locale}/kitchen/login?restaurantSlug=au-gascon`}>
               Kitchen
             </a>
           </div>

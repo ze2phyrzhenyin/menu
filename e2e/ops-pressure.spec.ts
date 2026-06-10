@@ -53,13 +53,13 @@ async function createGuestOrder(
   }
 ) {
   const sessionResponse = await page.request.post("/api/public/table-sessions", {
-    data: { restaurantSlug: "demo-bistro", tableCode: input.tableCode }
+    data: { restaurantSlug: "au-gascon", tableCode: input.tableCode }
   });
   expect(sessionResponse.ok()).toBe(true);
   const sessionPayload = (await sessionResponse.json()) as { data: { sessionToken: string } };
   const orderResponse = await page.request.post("/api/public/orders", {
     data: {
-      restaurantSlug: "demo-bistro",
+      restaurantSlug: "au-gascon",
       tableCode: input.tableCode,
       sessionToken: sessionPayload.data.sessionToken,
       clientRequestId: input.clientRequestId,
@@ -83,7 +83,7 @@ test.describe.serial("staff and kitchen pressure queue", () => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width: 1366, height: 920 });
 
-    const menuResponse = await page.request.get("/api/public/restaurants/demo-bistro/menu?locale=fr");
+    const menuResponse = await page.request.get("/api/public/restaurants/au-gascon/menu?locale=fr");
     expect(menuResponse.ok()).toBe(true);
     const menuPayload = (await menuResponse.json()) as { data: { categories: Array<{ items: PublicMenuItem[] }> } };
     const orderableItems = menuPayload.data.categories
@@ -105,8 +105,8 @@ test.describe.serial("staff and kitchen pressure queue", () => {
       );
     }
 
-    await loginByApi(page, "waiter@example.invalid");
-    const submittedResponse = await page.request.get("/api/staff/orders?restaurantSlug=demo-bistro&status=SUBMITTED");
+    await loginByApi(page, "au-waiter@example.invalid");
+    const submittedResponse = await page.request.get("/api/staff/orders?restaurantSlug=au-gascon&status=SUBMITTED");
     expect(submittedResponse.ok()).toBe(true);
     const submittedPayload = (await submittedResponse.json()) as { data: { orders: Array<{ id: string; orderCode: string; status: string }> } };
     const createdSubmitted = submittedPayload.data.orders.filter((order) => orderCodes.includes(order.orderCode));
@@ -117,8 +117,8 @@ test.describe.serial("staff and kitchen pressure queue", () => {
       expect(acceptResponse.ok()).toBe(true);
     }
 
-    await loginByApi(page, "kitchen@example.invalid");
-    const kitchenQueueResponse = await page.request.get("/api/staff/orders?restaurantSlug=demo-bistro&view=kitchen");
+    await loginByApi(page, "au-kitchen@example.invalid");
+    const kitchenQueueResponse = await page.request.get("/api/staff/orders?restaurantSlug=au-gascon&view=kitchen");
     expect(kitchenQueueResponse.ok()).toBe(true);
     const kitchenQueuePayload = (await kitchenQueueResponse.json()) as { data: { orders: Array<{ id: string; orderCode: string; status: string }> } };
     const createdKitchenOrders = kitchenQueuePayload.data.orders.filter((order) => orderCodes.includes(order.orderCode));
@@ -131,7 +131,7 @@ test.describe.serial("staff and kitchen pressure queue", () => {
       expect(preparingResponse.ok()).toBe(true);
     }
 
-    await loginByApi(page, "waiter@example.invalid");
+    await loginByApi(page, "au-waiter@example.invalid");
     await page.goto("/fr/staff/orders", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Orders and table sessions" })).toBeVisible();
     await expect(page.getByText(orderCodes[0])).toBeVisible();
@@ -140,7 +140,7 @@ test.describe.serial("staff and kitchen pressure queue", () => {
     await page.getByLabel("Search table or order").fill("");
     await page.screenshot({ path: "test-results/ops-pressure-staff.png", fullPage: true });
 
-    await loginByApi(page, "kitchen@example.invalid");
+    await loginByApi(page, "au-kitchen@example.invalid");
     await page.goto("/fr/kitchen", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Kitchen board" })).toBeVisible();
     await expect(page.getByText(orderCodes[0])).toBeVisible();

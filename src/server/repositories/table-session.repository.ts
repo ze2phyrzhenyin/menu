@@ -1,6 +1,8 @@
+import type { OrderStatus } from "@prisma/client";
 import { db } from "@/lib/db";
 
 const TABLE_SESSION_TTL_MINUTES = 6 * 60;
+const ACTIVE_ORDER_STATUSES: OrderStatus[] = ["SUBMITTED", "ACCEPTED", "PREPARING", "READY"];
 
 function tableSessionExpiresAt(now = new Date()) {
   return new Date(now.getTime() + TABLE_SESSION_TTL_MINUTES * 60_000);
@@ -87,6 +89,15 @@ export async function closeSession(sessionId: string, staffId?: string) {
       status: "CLOSED",
       closedByStaffId: staffId,
       closedAt: new Date()
+    }
+  });
+}
+
+export async function countActiveOrdersForSession(sessionId: string) {
+  return db.order.count({
+    where: {
+      tableSessionId: sessionId,
+      status: { in: ACTIVE_ORDER_STATUSES }
     }
   });
 }
