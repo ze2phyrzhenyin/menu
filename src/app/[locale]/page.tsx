@@ -6,16 +6,23 @@ export default function LocaleHomePage({ params }: { params: { locale: string } 
         <div className="ops-card-header">
           <div>
             <p className="eyebrow">Smart Menu MVP</p>
-            <h1>Local preview entry</h1>
-            <p className="muted">Locale: {locale}. Open a seeded restaurant workflow directly.</p>
+            <h1>Public demo entry</h1>
+            <p className="muted">Locale: {locale}. Open a no-login Au Gascon operations walkthrough.</p>
           </div>
-          <a className="primary-button" href={`/${locale}/r/au-gascon/t/T01`}>
-            Open Au Gascon menu
+          <a className="primary-button" href={`/${locale}/demo/operations`}>
+            Demo operations
           </a>
         </div>
       </section>
 
       <section className="ops-grid" aria-label="Preview routes">
+        <article className="ops-card">
+          <h2>No-login operations</h2>
+          <p className="muted">Browser-only walkthrough. No database, staff account, payment, POS, or real kitchen ticket.</p>
+          <a className="primary-button" href={`/${locale}/demo/operations`}>
+            Demo operations
+          </a>
+        </article>
         <article className="ops-card">
           <h2>Au Gascon guest</h2>
           <p className="muted">Current 181-item imported menu, table T01.</p>
@@ -32,7 +39,7 @@ export default function LocaleHomePage({ params }: { params: { locale: string } 
         </article>
         <article className="ops-card">
           <h2>Operations login</h2>
-          <p className="muted">Demo password: demo-password-replace-before-use.</p>
+          <p className="muted">Protected staff, kitchen, and admin routes for database-backed validation.</p>
           <div className="inline-actions ops-actions">
             <a className="secondary-button" href={`/${locale}/admin/login?restaurantSlug=au-gascon`}>
               Admin

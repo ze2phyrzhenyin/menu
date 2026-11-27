@@ -11,6 +11,24 @@ type LoginPayload = {
   error?: { message: string };
 };
 
+const LOCAL_DEMO_PASSWORD = "demo-password-replace-before-use";
+const PUBLIC_DEMO_LOGIN_PASSWORD = process.env.NEXT_PUBLIC_DEMO_LOGIN_PASSWORD?.trim() ?? "";
+const suggestedDemoPassword =
+  PUBLIC_DEMO_LOGIN_PASSWORD && PUBLIC_DEMO_LOGIN_PASSWORD !== LOCAL_DEMO_PASSWORD
+    ? PUBLIC_DEMO_LOGIN_PASSWORD
+    : process.env.NODE_ENV === "production"
+      ? ""
+      : LOCAL_DEMO_PASSWORD;
+
+function demoAccountsFor(defaultEmail: string, locale: string) {
+  const prefix = defaultEmail.startsWith("au-") ? "au-" : "";
+  return [
+    { label: opsT(locale, "demoAccountAdmin"), email: `${prefix}owner@example.invalid` },
+    { label: opsT(locale, "demoAccountStaff"), email: `${prefix}waiter@example.invalid` },
+    { label: opsT(locale, "demoAccountKitchen"), email: `${prefix}kitchen@example.invalid` }
+  ];
+}
+
 async function login(email: string, password: string) {
   const response = await fetch("/api/auth/login", {
     method: "POST",
@@ -48,8 +66,9 @@ export function LoginForm({
   locale?: string;
 }) {
   const normalizedLocale = normalizeLocale(locale);
+  const demoAccounts = demoAccountsFor(defaultEmail, locale);
   const [email, setEmail] = useState(defaultEmail);
-  const [password, setPassword] = useState("demo-password-replace-before-use");
+  const [password, setPassword] = useState(suggestedDemoPassword);
   const [mfaCode, setMfaCode] = useState("");
   const [challengeToken, setChallengeToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -116,6 +135,26 @@ export function LoginForm({
       <button className="primary-button" disabled={submitting} type="submit">
         {submitting ? opsT(locale, "signingIn") : challengeToken ? opsT(locale, "verifyCode") : opsT(locale, "signIn")}
       </button>
+      <section className="demo-credentials" aria-label={opsT(locale, "demoCredentialsTitle")}>
+        <strong>{opsT(locale, "demoCredentialsTitle")}</strong>
+        <dl>
+          {demoAccounts.map((account) => (
+            <div key={account.email}>
+              <dt>{account.label}</dt>
+              <dd>
+                <code>{account.email}</code>
+              </dd>
+            </div>
+          ))}
+          <div>
+            <dt>{opsT(locale, "demoAccountPassword")}</dt>
+            <dd>
+              {suggestedDemoPassword ? <code>{suggestedDemoPassword}</code> : <span>{opsT(locale, "demoPasswordNotConfigured")}</span>}
+            </dd>
+          </div>
+        </dl>
+        {suggestedDemoPassword === LOCAL_DEMO_PASSWORD ? <p className="muted">{opsT(locale, "demoPasswordLocalOnly")}</p> : null}
+      </section>
       <p className="muted">
         <a href={`/${normalizedLocale}/forgot-password`}>{opsT(locale, "forgotPassword")}</a>
       </p>

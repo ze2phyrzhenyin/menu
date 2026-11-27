@@ -48,6 +48,7 @@ Demo local login after seed:
 - demo password: `demo-password-replace-before-use`
 
 The demo password is local development data only and must be replaced before staging or production.
+For a disposable self-test public demo, seed throwaway accounts with `DEMO_SEED_PASSWORD` and build the login page with the same `NEXT_PUBLIC_DEMO_LOGIN_PASSWORD`. Do not use the local demo password for either value.
 
 ## Database And Integration Testing
 

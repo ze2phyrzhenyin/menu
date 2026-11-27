@@ -41,6 +41,7 @@ Run `pnpm run pilot:handoff:strict` before handoff. It is expected to fail until
 - `EMAIL_PROVIDER=resend`, `EMAIL_FROM`, and `RESEND_API_KEY` must be configured before invitation or password reset delivery is expected.
 - Staff/admin users must be seeded or created with scoped restaurant roles.
 - Demo passwords must be replaced before staging is shared.
+- For a disposable public demo that should be self-testable, set `DEMO_SEED_PASSWORD` and `NEXT_PUBLIC_DEMO_LOGIN_PASSWORD` to the same non-local value outside the repo before seeding and building. `NEXT_PUBLIC_DEMO_LOGIN_PASSWORD` is intentionally visible in the browser; do not use it for restaurant staging, production, or any real data.
 - Do not create `.env` from automation. Real values belong in the hosting provider or local developer environment.
 
 ## Manual Checks

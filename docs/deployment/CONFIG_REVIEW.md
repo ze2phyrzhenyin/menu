@@ -13,6 +13,11 @@ This checklist prepares staging manually. It does not itself deploy, release, pu
 - `STORAGE_PROVIDER`: `local` until image upload is designed.
 - `SENTRY_DSN`: optional, no user secrets in breadcrumbs.
 
+Optional disposable public demo variable:
+
+- `DEMO_SEED_PASSWORD`: only for seeding scoped throwaway users in a self-test public demo. Must not be the local demo password.
+- `NEXT_PUBLIC_DEMO_LOGIN_PASSWORD`: only for showing the same self-test public demo password in the browser. It is intentionally exposed to browsers, must match `DEMO_SEED_PASSWORD`, must not be the local demo password, and must not be used for restaurant staging or production data.
+
 Planned passkey variables, not active until WebAuthn is implemented:
 
 - `WEBAUTHN_RP_ID`

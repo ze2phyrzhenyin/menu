@@ -18,6 +18,7 @@ type ReadinessOptions = {
 
 const placeholderPatterns = [/replace/i, /change-before/i, /demo-password/i, /local-dev/i, /example\.invalid/i];
 const forbiddenProviderKeyPattern = /(^|_)(STRIPE|PAYMENT|POS|OPENAI|ANTHROPIC|AI)(_|$)/i;
+const localDemoPassword = "demo-password-replace-before-use";
 
 function hasPlaceholder(value: string | undefined) {
   if (!value) return true;
@@ -169,11 +170,24 @@ export function runReadinessChecks({ strict = false, env = process.env, rootDir 
 
   push(checks, {
     code: "demo-password-env",
-    severity: env.E2E_PASSWORD === "demo-password-replace-before-use" && strict ? "fail" : "pass",
+    severity:
+      (env.E2E_PASSWORD === localDemoPassword ||
+        env.DEMO_SEED_PASSWORD === localDemoPassword ||
+        env.NEXT_PUBLIC_DEMO_LOGIN_PASSWORD === localDemoPassword ||
+        Boolean(env.DEMO_SEED_PASSWORD && env.NEXT_PUBLIC_DEMO_LOGIN_PASSWORD && env.DEMO_SEED_PASSWORD !== env.NEXT_PUBLIC_DEMO_LOGIN_PASSWORD)) &&
+      strict
+        ? "fail"
+        : "pass",
     message:
-      env.E2E_PASSWORD === "demo-password-replace-before-use" && strict
+      env.E2E_PASSWORD === localDemoPassword && strict
         ? "E2E_PASSWORD is still the local demo password."
-        : "No local demo password was detected in E2E_PASSWORD."
+        : env.DEMO_SEED_PASSWORD === localDemoPassword && strict
+          ? "DEMO_SEED_PASSWORD is still the local demo password."
+        : env.NEXT_PUBLIC_DEMO_LOGIN_PASSWORD === localDemoPassword && strict
+          ? "NEXT_PUBLIC_DEMO_LOGIN_PASSWORD is still the local demo password."
+          : env.DEMO_SEED_PASSWORD && env.NEXT_PUBLIC_DEMO_LOGIN_PASSWORD && env.DEMO_SEED_PASSWORD !== env.NEXT_PUBLIC_DEMO_LOGIN_PASSWORD && strict
+            ? "DEMO_SEED_PASSWORD and NEXT_PUBLIC_DEMO_LOGIN_PASSWORD must match for a self-test public demo."
+          : "No local demo password was detected in public or E2E password configuration."
   });
 
   const v1ForbiddenKeys = forbiddenProviderKeys(env);

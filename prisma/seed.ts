@@ -4,8 +4,9 @@ import { AU_GASCON_DEMO_TABLES, AU_GASCON_DEMO_USERS } from "../scripts/au-gasco
 
 const prisma = new PrismaClient();
 
-const DEMO_PASSWORD_FOR_LOCAL_DEV_ONLY = "demo-password-replace-before-use";
-const DEMO_PASSWORD_HASH = hashPassword(DEMO_PASSWORD_FOR_LOCAL_DEV_ONLY);
+const LOCAL_DEMO_PASSWORD = "demo-password-replace-before-use";
+const DEMO_SEED_PASSWORD = process.env.DEMO_SEED_PASSWORD?.trim() || LOCAL_DEMO_PASSWORD;
+const DEMO_PASSWORD_HASH = hashPassword(DEMO_SEED_PASSWORD);
 const retiredRestaurantSlugs = [["demo", "bistro"].join("-")];
 
 const allergenRows = [
